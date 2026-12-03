@@ -23,7 +23,6 @@
 * [Overview](#-overview)
 * [Requirements](#-requirements)
 * [Installation](#-installation)
-* [Configuration](#-configuration)
 * [Usage](#-usage)
 * [Examples](#-examples)
 * [License](#-license)
@@ -38,7 +37,7 @@
 It provides:
 
 * A typed Go client for OUTSCALE cloud APIs.
-* Helpers to build and send requests using Go modules.
+* Helpers to build and send requests.
 * Integration that fits naturally into existing Go applications and tooling.
 
 You will need an OUTSCALE account and API credentials to use this SDK.
@@ -47,8 +46,7 @@ You will need an OUTSCALE account and API credentials to use this SDK.
 
 ## ✅ Requirements
 
-* Go 1.25+.
-* Git (if you plan to clone the repository).
+* Go 1.26+.
 * Access to the OUTSCALE API (valid access key / secret key or basic auth).
 * Network access to OUTSCALE API endpoints.
 
@@ -56,51 +54,65 @@ You will need an OUTSCALE account and API credentials to use this SDK.
 
 ## ⚙ Installation
 
-### Option 1: Use Go modules (recommended)
+Each Outscale service has its own package.
 
-Add the module to your project:
-
+* osc (Outscale IAAS: Nets, VMs, ...):
 ```bash
-go get github.com/outscale/osc-sdk-go/v3
+go get github.com/outscale/osc-sdk-go/services/osc/v3
 ```
 
-This will add `github.com/outscale/osc-sdk-go/v3` to your `go.mod` file.
+* oos (Object storage):
+```bash
+go get github.com/outscale/osc-sdk-go/services/oos/v3
+```
 
-
----
-
-## 🛠 Configuration
-
-You typically configure the SDK in Go code when creating the client (for example: region, credentials, and optional HTTP settings).
-
-A typical flow is:
-
-1. Build a configuration (region, credentials, etc.).
-2. Create a new API client from this configuration.
-3. Use the generated services to call the OUTSCALE APIs.
-
-Refer to the GoDoc / pkg.go.dev reference and the [`examples/`](examples/) directory for concrete configuration patterns and authentication approaches.
+* oks (Kubernetes as a service):
+```bash
+go get github.com/outscale/osc-sdk-go/services/oks/v3
+```
 
 ---
 
 ## 🚀 Usage
 
-Once the module is installed and configured in your code, you can start calling the API.
+Once the package is installed, you can start calling the API.
 
 A high-level example flow:
 
 1. Import the SDK in your Go file.
-2. Initialize the configuration and API client.
-3. Call the desired operation (for example, reading VMs, volumes, or networking resources).
-4. Handle the response and errors as in any standard Go program.
+  ```golang
+  import "github.com/outscale/osc-sdk-go/services/osc/v3"
+  ```
+2. Build a profile (region, credentials, etc.).
+  ```golang
+  p, err := profile.New()
+  if err != nil {
+    [...]
+  }
+  ```
+3. Create a new API client from this profile.
+  ```golang
+  client, err := osc.NewClient(p)
+  if err != nil {
+    [...]
+  }
+  ```
+4. Call the desired operation (for example, reading VMs, volumes, or networking resources).
+  ```golang
+  resp, err := client.ReadVms(ctx, osc.ReadVmsRequest{Filters: nil})
+  if err != nil {
+    [...]
+  }
+  ```
+5. Handle the response and errors as in any standard Go program.
 
-See the [Examples](#-examples) section below for more details.
+Refer to the [pkg.go.dev reference documentation](https://pkg.go.dev/github.com/outscale/osc-sdk-go/v3) for more details.
 
 ---
 
 ## 💡 Examples
 
-The repository includes an [`examples/`](examples/) directory to help you get started quickly.
+The repository includes examples in [`services/osc/examples/`](services/osc/examples/) and [`services/oks/examples/`](services/oks/examples/) to help you get started quickly.
 
 You will find examples showing how to:
 

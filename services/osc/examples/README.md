@@ -17,16 +17,10 @@ Or configure them in `~/.osc/config.json` and optionally select a profile with `
 
 ## Run All Examples
 
-From the repository root:
+From this directory:
 
 ```bash
 go test ./examples
-```
-
-To skip OKS example tests:
-
-```bash
-SKIP_OKS_TESTS=true go test ./examples
 ```
 
 ## Run One Example
@@ -36,7 +30,6 @@ go test ./examples -run TestSecurityGroup
 go test ./examples -run TestKeypair
 go test ./examples -run TestVm
 go test ./examples -run TestLoadBalancerBackend
-go test ./examples -run TestProject
 ```
 
 ## Notes

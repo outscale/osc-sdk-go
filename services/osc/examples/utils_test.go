@@ -6,18 +6,14 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"net/http"
-	"os"
 	"reflect"
-	"slices"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/outscale/osc-sdk-go/v3/pkg/oks"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
-	"github.com/outscale/osc-sdk-go/v3/pkg/osc"
 	"github.com/outscale/osc-sdk-go/v3/pkg/profile"
+	"github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/stretchr/testify/require"
 )
 
@@ -150,34 +146,4 @@ func newOSCClient(t *testing.T) *osc.Client {
 	require.NoError(t, err)
 
 	return client
-}
-
-func newOKSClient(t *testing.T) *oks.Client {
-	t.Helper()
-
-	userProfile, err := profile.New()
-	require.NoError(t, err)
-
-	if !slices.Contains([]string{"eu-west-2", "cloudgouv-eu-west-1"}, userProfile.Region) {
-		t.Skip("OKS is not deployed in this region")
-	}
-
-	client, err := oks.NewClient(userProfile, options.WithLogging(&testingLogger{t}))
-	require.NoError(t, err)
-
-	return client
-}
-
-func skipIfOKSTestsDisabled(t *testing.T) {
-	t.Helper()
-
-	value := os.Getenv("SKIP_OKS_TESTS")
-	if value == "" {
-		return
-	}
-
-	skip, err := strconv.ParseBool(value)
-	if err == nil && skip {
-		t.Skip("skipping OKS tests because SKIP_OKS_TESTS is enabled")
-	}
 }
