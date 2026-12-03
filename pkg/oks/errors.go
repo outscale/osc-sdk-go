@@ -2,34 +2,64 @@ package oks
 
 import (
 	"errors"
-	"fmt"
+	"strconv"
 	"strings"
 )
 
 func (e *ErrorResponse) Error() string {
-	var errrorBuilder strings.Builder
+	var errBuilder strings.Builder
 
-	for _, e := range e.Errors {
-		errrorBuilder.WriteString(e.Error() + "\n")
+	for i, e := range e.Errors {
+		if i != 0 {
+			errBuilder.WriteString("\n")
+		}
+		errBuilder.WriteString(e.Error())
 	}
 
-	return errrorBuilder.String()
+	return errBuilder.String()
 }
 
 func (e *ErrorItem) Error() string {
 	var detailBuilder strings.Builder
+
+	detailBuilder.WriteString(e.Code)
+	detailBuilder.WriteString("/")
+	detailBuilder.WriteString(e.Type)
+	detailBuilder.WriteString(": ")
 
 	if v, err := e.Details.AsErrorItemDetails0(); err == nil {
 		detailBuilder.WriteString(v)
 	}
 
 	if v, err := e.Details.AsErrorItemDetails1(); err == nil {
-		for _, d := range v {
-			detailBuilder.WriteString(d.Type + ": " + d.Msg + ", ")
+		for i, d := range v {
+			if i != 0 {
+				detailBuilder.WriteString(", ")
+			}
+			detailBuilder.WriteString(d.Type)
+			if len(d.Loc) > 0 {
+				detailBuilder.WriteString(" in ")
+				for i, loc := range d.Loc {
+					if i != 0 {
+						detailBuilder.WriteString("/")
+					}
+					if v, err := loc.AsValidationDetailLoc0(); err == nil {
+						detailBuilder.WriteString(v)
+					}
+					if v, err := loc.AsValidationDetailLoc1(); err == nil {
+						detailBuilder.WriteString(strconv.Itoa(v))
+					}
+				}
+			}
+			if d.Msg != "" {
+				detailBuilder.WriteString(" (")
+				detailBuilder.WriteString(d.Msg)
+				detailBuilder.WriteString(")")
+			}
 		}
 	}
 
-	return fmt.Sprintf("Error %s: %s", e.Code, detailBuilder.String())
+	return detailBuilder.String()
 }
 
 func AsErrorResponse(e error) *ErrorResponse {

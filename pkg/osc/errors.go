@@ -14,12 +14,14 @@ func (e *ErrorResponse) Error() string {
 		if i != 0 {
 			msgBuilder.WriteString("\n")
 		}
-		msgBuilder.WriteString("[" + v.Code + "] " + v.Type)
+		msgBuilder.WriteString(v.Code)
+		msgBuilder.WriteString("/")
+		msgBuilder.WriteString(v.Type)
 		if v.Details != "" {
-			msgBuilder.WriteString(", " + v.Details)
+			msgBuilder.WriteString(": ")
+			msgBuilder.WriteString(v.Details)
 		}
 	}
-
 	return msgBuilder.String()
 }
 
