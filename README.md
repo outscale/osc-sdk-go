@@ -56,16 +56,22 @@ You will need an OUTSCALE account and API credentials to use this SDK.
 
 ## ⚙ Installation
 
-### Option 1: Use Go modules (recommended)
+Each Outscale service has its own package.
 
-Add the module to your project:
-
+* osc (Outscale IAAS: Nets, VMs, ...):
 ```bash
-go get github.com/outscale/osc-sdk-go/v3
+go get github.com/outscale/osc-sdk-go/services/osc/v3
 ```
 
-This will add `github.com/outscale/osc-sdk-go/v3` to your `go.mod` file.
+* oos (Object storage):
+```bash
+go get github.com/outscale/osc-sdk-go/services/oos/v3
+```
 
+* oks (Kubernetes as a service):
+```bash
+go get github.com/outscale/osc-sdk-go/services/oks/v3
+```
 
 ---
 
@@ -75,11 +81,26 @@ You typically configure the SDK in Go code when creating the client (for example
 
 A typical flow is:
 
-1. Build a configuration (region, credentials, etc.).
-2. Create a new API client from this configuration.
+1. Build a profile (region, credentials, etc.).
+2. Create a new API client from this profile.
 3. Use the generated services to call the OUTSCALE APIs.
 
-Refer to the GoDoc / pkg.go.dev reference and the [`examples/`](examples/) directory for concrete configuration patterns and authentication approaches.
+Refer to the GoDoc / pkg.go.dev reference and the [`services/osc/examples/`](services/osc/examples/) or [`services/oks/examples/`](services/oks/examples/) directories for concrete configuration patterns and authentication approaches.
+
+```golang
+import "github.com/outscale/osc-sdk-go/services/osc/v3"
+
+[...]
+
+	p, err := profile.New()
+	if err != nil {
+	  [...]
+	}
+	client, err := osc.NewClient(p)
+	if err != nil {
+	  [...]
+	}
+```
 
 ---
 
@@ -100,7 +121,7 @@ See the [Examples](#-examples) section below for more details.
 
 ## 💡 Examples
 
-The repository includes an [`examples/`](examples/) directory to help you get started quickly.
+The repository includes examples in [`services/osc/examples/`](services/osc/examples/) and [`services/oks/examples/`](services/oks/examples/) to help you get started quickly.
 
 You will find examples showing how to:
 

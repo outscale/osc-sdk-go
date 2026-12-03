@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"dario.cat/mergo"
-	"github.com/outscale/osc-sdk-go/v3/pkg/oks"
+	"github.com/outscale/osc-sdk-go/services/oks/v3"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -18,8 +18,6 @@ import (
 // 5. Wait for the project to be ready.
 // 6. Delete the project.
 func TestProject(t *testing.T) {
-	skipIfOKSTestsDisabled(t)
-
 	client := newOKSClient(t)
 
 	ctx := t.Context()
