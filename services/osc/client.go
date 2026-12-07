@@ -1,6 +1,8 @@
 package osc
 
 import (
+	"strings"
+
 	"github.com/outscale/osc-sdk-go/v3/pkg/logger"
 	"github.com/outscale/osc-sdk-go/v3/pkg/middleware"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
@@ -13,7 +15,7 @@ func newClientRaw(
 	opts ...middleware.MiddlewareChainOption,
 ) (*ClientRaw, error) {
 	s := userProfile.Endpoints[profile.OscServiceApi]
-	if s[len(s)-1] != '/' {
+	if !strings.HasSuffix(s, "/") {
 		s += "/"
 	}
 
