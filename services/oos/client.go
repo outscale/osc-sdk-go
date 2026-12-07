@@ -16,7 +16,7 @@ type Client struct {
 	s3 *s3.Client
 }
 
-func NewClient(ctx context.Context, p profile.Profile, opts ...config.LoadOptionsFunc) (*Client, error) {
+func NewClient(ctx context.Context, p *profile.Profile, opts ...config.LoadOptionsFunc) (*Client, error) {
 	cfg, err := config.LoadDefaultConfig(ctx,
 		config.WithRegion(p.Region),
 		config.WithCredentialsProvider(
