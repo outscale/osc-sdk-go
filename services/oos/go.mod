@@ -8,7 +8,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/feature/s3/manager v1.23.34
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.117.1
 	github.com/aws/smithy-go v1.28.13
-	github.com/outscale/osc-sdk-go/v3 v3.0.0-rc.6
+	github.com/outscale/osc-sdk-go/v3 v3.0.0-rc.7
 )
 
 replace github.com/outscale/osc-sdk-go/v3 => ../../

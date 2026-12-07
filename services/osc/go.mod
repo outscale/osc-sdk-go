@@ -3,7 +3,7 @@ module github.com/outscale/osc-sdk-go/services/osc/v3
 go 1.26.0
 
 require (
-	github.com/outscale/osc-sdk-go/v3 v3.0.0-rc.6
+	github.com/outscale/osc-sdk-go/v3 v3.0.0-rc.7
 	github.com/stretchr/testify v1.12.1
 )
 
