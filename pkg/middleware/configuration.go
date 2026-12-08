@@ -3,6 +3,8 @@ package middleware
 import (
 	"crypto/tls"
 	"encoding/base64"
+	"errors"
+	"net/http"
 
 	"github.com/outscale/osc-sdk-go/v3/pkg/middleware/auth"
 	"github.com/outscale/osc-sdk-go/v3/pkg/profile"
@@ -16,7 +18,11 @@ func newOscClientError(err error) MiddlewareChainOption {
 
 func withClientCertificat(cert tls.Certificate) MiddlewareChainOption {
 	return func(mc *MiddlewareChain) error {
-		mc.Base.TLSClientConfig.Certificates = append(mc.Base.TLSClientConfig.Certificates, cert)
+		base, ok := mc.Base.(*http.Transport)
+		if !ok {
+			return errors.New("TLS cannot be configured on a non default transport")
+		}
+		base.TLSClientConfig.Certificates = append(base.TLSClientConfig.Certificates, cert)
 		return nil
 	}
 }
@@ -50,7 +56,11 @@ func withClientCertificatBase64(certB64, keyB64 string) MiddlewareChainOption {
 
 func withTlsSkipVerify() MiddlewareChainOption {
 	return func(mc *MiddlewareChain) error {
-		mc.Base.TLSClientConfig.InsecureSkipVerify = true
+		base, ok := mc.Base.(*http.Transport)
+		if !ok {
+			return errors.New("TLS cannot be configured on a non default transport")
+		}
+		base.TLSClientConfig.InsecureSkipVerify = true
 		return nil
 	}
 }

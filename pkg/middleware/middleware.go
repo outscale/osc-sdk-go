@@ -49,7 +49,7 @@ func defaultPooledTransport() *http.Transport {
 
 type MiddlewareChain struct {
 	slots    []Middleware
-	Base     *http.Transport
+	Base     http.RoundTripper
 	composed http.RoundTripper
 	logger   logger.Logger
 }
@@ -78,7 +78,7 @@ func WithMiddleware(slot MiddlewareSlot, mw Middleware) MiddlewareChainOption {
 	}
 }
 
-func WithBaseTransport(base *http.Transport) MiddlewareChainOption {
+func WithBaseTransport(base http.RoundTripper) MiddlewareChainOption {
 	return func(mc *MiddlewareChain) error {
 		mc.Base = base
 		return nil
