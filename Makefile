@@ -24,3 +24,4 @@ test: gen
 	make -C services/osc test
 	make -C services/oks test
 	make -C services/oos test
+	make -C services/metadata test
