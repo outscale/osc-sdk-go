@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	dario.cat/mergo v1.0.2
-	github.com/oapi-codegen/runtime v1.9.1
+	github.com/oapi-codegen/runtime v1.10.0
 	github.com/outscale/osc-sdk-go/v3 v3.0.0-rc.8
 	github.com/stretchr/testify v1.12.1
 )
