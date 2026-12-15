@@ -1,5 +1,5 @@
 package oks
 
 const (
-	Version = "v1.0"
+	Version = "v1.0-20261215"
 )

@@ -19,6 +19,32 @@ import (
 	"github.com/outscale/osc-sdk-go/v3/pkg/profile"
 )
 
+// Defines values for AccessKeyState.
+const (
+	AccessKeyStateACTIVE   AccessKeyState = "ACTIVE"
+	AccessKeyStateINACTIVE AccessKeyState = "INACTIVE"
+)
+
+// Method to return the list of values
+func (AccessKeyState) Values() []string {
+	return []string{
+		"ACTIVE",
+		"INACTIVE",
+	}
+}
+
+// Valid indicates whether the value is a known member of the AccessKeyState enum.
+func (e AccessKeyState) Valid() bool {
+	switch e {
+	case AccessKeyStateACTIVE:
+		return true
+	case AccessKeyStateINACTIVE:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AutoUpgradeMaintenanceWeekDay.
 const (
 	AutoUpgradeMaintenanceWeekDayFri AutoUpgradeMaintenanceWeekDay = "Fri"
@@ -321,257 +347,309 @@ func (e VolumeType) Valid() bool {
 	}
 }
 
-// AdmissionFlags defines model for AdmissionFlags.
+// AccessKey Information about the access key.
+type AccessKey struct {
+	// AccessKeyId The ID of the access key.
+	AccessKeyId string `json:"AccessKeyId"`
+
+	// CreationDate The date and time (UTC) at which the access key was created.
+	CreationDate string `json:"CreationDate"`
+
+	// ExpirationDate The date and time (UTC) at which the access key expires.
+	ExpirationDate *string `json:"ExpirationDate,omitempty"`
+
+	// SecretKey The secret key that enables you to send requests.
+	SecretKey *string `json:"SecretKey,omitempty"`
+
+	// State The state of the access key (`ACTIVE` if the key is valid for API calls, or `INACTIVE` if not).
+	State AccessKeyState `json:"State"`
+}
+
+// AccessKeyState The state of the access key (`ACTIVE` if the key is valid for API calls, or `INACTIVE` if not).
+type AccessKeyState string
+
+// AdmissionFlags Information about the Kubernetes admission plugins configuration.
 type AdmissionFlags struct {
-	// AppliedAdmissionPlugins List of admission plugins currently applied to the cluster
+	// AppliedAdmissionPlugins The list of admission plugins that are currently applied to the cluster.
 	AppliedAdmissionPlugins *[]string `json:"applied_admission_plugins,omitempty"`
 
-	// DisableAdmissionPlugins List of Kubernetes admission plugins that are disabled
+	// DisableAdmissionPlugins The list of Kubernetes admission plugins that are disabled.
 	DisableAdmissionPlugins *[]string `json:"disable_admission_plugins,omitempty"`
 
-	// EnableAdmissionPlugins List of Kubernetes admission plugins that are enabled
+	// EnableAdmissionPlugins The list of Kubernetes admission plugins that are enabled.
 	EnableAdmissionPlugins *[]string `json:"enable_admission_plugins,omitempty"`
 }
 
-// AdmissionFlagsInput defines model for AdmissionFlagsInput.
+// AdmissionFlagsInput Information about the Kubernetes admission plugins.
 type AdmissionFlagsInput struct {
-	// DisableAdmissionPlugins List of Kubernetes admission plugins to disable
+	// DisableAdmissionPlugins The list of Kubernetes admission plugins to disable.
 	DisableAdmissionPlugins *[]string `json:"disable_admission_plugins,omitempty"`
 
-	// EnableAdmissionPlugins List of Kubernetes admission plugins to enable
+	// EnableAdmissionPlugins The list of Kubernetes admission plugins to enable.
 	EnableAdmissionPlugins *[]string `json:"enable_admission_plugins,omitempty"`
 }
 
-// AuthStrategy defines model for AuthStrategy.
-type AuthStrategy struct {
-	// Oidc Configuration for authenticating to the cluster using OpenID Connect (OIDC).
-	Oidc OpenIdConnectConfig `json:"oidc"`
+// AdmissionPlugins Information about the admission plugins configuration.
+type AdmissionPlugins struct {
+	// DefaultAdmissionPlugins The list of admission plugins enabled by default.
+	DefaultAdmissionPlugins []string `json:"DefaultAdmissionPlugins"`
+
+	// DisableAdmissionPlugins The list of admission plugins that can be disabled.
+	DisableAdmissionPlugins []string `json:"DisableAdmissionPlugins"`
+
+	// EnableAdmissionPlugins The list of admission plugins that can be enabled.
+	EnableAdmissionPlugins []string `json:"EnableAdmissionPlugins"`
 }
 
-// AutoMaintenances defines model for AutoMaintenances.
+// AdmissionPluginsResponse defines model for AdmissionPluginsResponse.
+type AdmissionPluginsResponse struct {
+	// AdmissionPlugins Information about the admission plugins configuration.
+	AdmissionPlugins AdmissionPlugins `json:"AdmissionPlugins"`
+
+	// ResponseContext Information about the context of the response.
+	ResponseContext ResponseContext `json:"ResponseContext"`
+}
+
+// AuthStrategy Information about the method used by Kubernetes to authenticate API requests.
+type AuthStrategy struct {
+	// Oidc The configuration for authenticating to the cluster using OpenID Connect (OIDC).
+	Oidc *OpenIdConnectConfig `json:"oidc,omitempty"`
+}
+
+// AutoMaintenances Information about the automated maintenance windows.
 type AutoMaintenances struct {
-	// MinorUpgradeMaintenance Maintenance window configuration for minor Kubernetes upgrades
+	// MinorUpgradeMaintenance The maintenance window configuration for minor Kubernetes upgrades.
 	MinorUpgradeMaintenance MaintenanceWindow `json:"minor_upgrade_maintenance"`
 
-	// PatchUpgradeMaintenance Maintenance window configuration for patch Kubernetes upgrades
+	// PatchUpgradeMaintenance The maintenance window configuration for patch Kubernetes upgrades.
 	PatchUpgradeMaintenance MaintenanceWindow `json:"patch_upgrade_maintenance"`
 }
 
-// AutoUpgradeMaintenance defines model for AutoUpgradeMaintenance.
+// AutoUpgradeMaintenance Information about the window of the automated upgrade maintenance.
 type AutoUpgradeMaintenance struct {
-	// DurationHours Duration of the maintenance window in hours
+	// DurationHours The duration of the maintenance window, in hours.
 	DurationHours int `json:"durationHours"`
 
-	// StartHour Hour of the day when maintenance window starts (0-23)
+	// StartHour The starting time of the maintenance window, in hours.
 	StartHour int `json:"startHour"`
 
-	// WeekDay Day of the week for the maintenance window (e.g., Mon, Tue)
+	// WeekDay The weekday on which the maintenance window begins.
 	WeekDay AutoUpgradeMaintenanceWeekDay `json:"weekDay"`
 }
 
-// AutoUpgradeMaintenanceWeekDay Day of the week for the maintenance window (e.g., Mon, Tue)
+// AutoUpgradeMaintenanceWeekDay The weekday on which the maintenance window begins.
 type AutoUpgradeMaintenanceWeekDay string
 
 // CPSubregionsResponse defines model for CPSubregionsResponse.
 type CPSubregionsResponse struct {
-	// CPSubregions List of available control plane subregions
+	// CPSubregions The list of Subregions where you can deploy control planes for your clusters.
 	CPSubregions []string `json:"CPSubregions"`
 
 	// ResponseContext Information about the context of the response.
 	ResponseContext ResponseContext `json:"ResponseContext"`
 }
 
-// Cluster defines model for Cluster.
+// Cluster Information about the cluster.
 type Cluster struct {
-	// AdminLbu Flag indicating if admin load balancer is enabled for cluster management
+	// AdminLbu If `true`, load balancer administration is enabled for cluster management. If `false`, it is disabled.
 	AdminLbu bool `json:"admin_lbu"`
 
-	// AdminWhitelist List of CIDR blocks or IP addresses allowed to access the Kubernetes API
+	// AdminWhitelist The list of CIDR blocks or IPs allowed to access the cluster via the Kubernetes API.
 	AdminWhitelist []string `json:"admin_whitelist"`
 
-	// AdmissionFlags Configuration for Kubernetes admission controllers
-	AdmissionFlags   AdmissionFlags    `json:"admission_flags"`
-	Auth             *AuthStrategy     `json:"auth,omitempty"`
-	AutoMaintenances *AutoMaintenances `json:"auto_maintenances,omitempty"`
+	// AdmissionFlags The configuration for Kubernetes admission controllers.
+	AdmissionFlags AdmissionFlags `json:"admission_flags"`
 
-	// CidrPods CIDR block for Kubernetes pods network
-	CidrPods string `json:"cidr_pods"`
+	// Auth The authentication strategy used to access the cluster.
+	Auth *AuthStrategy `json:"auth,omitempty"`
 
-	// CidrService CIDR block for Kubernetes services network
-	CidrService string `json:"cidr_service"`
-
-	// ClusterDns IP address for cluster DNS service
-	ClusterDns string `json:"cluster_dns"`
-
-	// Cni Container Network Interface used in the cluster
-	Cni string `json:"cni"`
-
-	// ControlPlanes Type of control plane deployment for the cluster
-	ControlPlanes string `json:"control_planes"`
-
-	// CpMultiAz Flag indicating if multi-availability zone is enabled for the control plane
-	CpMultiAz bool `json:"cp_multi_az"`
-
-	// CpSubregions Subregions where control plane components are deployed
-	CpSubregions []string `json:"cp_subregions"`
-
-	// Description Optional description of the cluster
-	Description *string `json:"description,omitempty"`
-
-	// DisableApiTermination Flag to prevent accidental cluster deletion
-	//
-	// Example: false
-	DisableApiTermination *bool   `json:"disable_api_termination,omitempty"`
-	ExpectedControlPlanes *string `json:"expected_control_planes,omitempty"`
-	ExpectedVersion       *string `json:"expected_version,omitempty"`
-
-	// Id Unique UUID of the cluster
-	Id                string       `json:"id"`
-	MaintenanceWindow *Maintenance `json:"maintenance_window,omitempty"`
-
-	// Name Unique cluster name per project
-	Name string `json:"name"`
-
-	// ProjectId Unique identifier of the project this cluster belongs to
-	ProjectId string `json:"project_id"`
-
-	// Statuses Current status information about the cluster
-	Statuses Statuses `json:"statuses"`
-
-	// Tags Key-value pairs for cluster metadata
-	//
-	// Example: {"key":"value"}
-	Tags map[string]string `json:"tags"`
-
-	// Version Version of Kubernetes deployed in the cluster
-	Version string `json:"version"`
-}
-
-// ClusterInput defines model for ClusterInput.
-type ClusterInput struct {
-	// AdminLbu Flag to enable admin load balancer for cluster management
-	AdminLbu *bool `json:"admin_lbu,omitempty"`
-
-	// AdminWhitelist List of CIDR blocks or IP addresses allowed to access the Kubernetes API
-	AdminWhitelist []string `json:"admin_whitelist"`
-
-	// AdmissionFlags Configuration for Kubernetes admission controllers
-	AdmissionFlags *AdmissionFlagsInput `json:"admission_flags,omitempty"`
-	Auth           *AuthStrategy        `json:"auth,omitempty"`
-
-	// AutoMaintenances Use 'maintenance_window' instead
+	// AutoMaintenances The configuration for automated maintenance windows.
 	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	AutoMaintenances *AutoMaintenances `json:"auto_maintenances,omitempty"`
 
-	// CidrPods CIDR block for Kubernetes pods network
-	//
-	// Example: 10.91.0.0/16
+	// CidrPods The CIDR block of the Kubernetes pods' network.
 	CidrPods string `json:"cidr_pods"`
 
-	// CidrService CIDR block for Kubernetes services network
-	//
-	// Example: 10.92.0.0/16
+	// CidrService The CIDR block of the Kubernetes services' network.
 	CidrService string `json:"cidr_service"`
 
-	// ClusterDns IP address for cluster DNS service
-	//
-	// Example: 10.92.0.10
-	ClusterDns *string `json:"cluster_dns,omitempty"`
+	// ClusterDns The IP of the cluster's DNS service.
+	ClusterDns string `json:"cluster_dns"`
 
-	// ControlPlanes Size of control plane deployment for the cluster
-	ControlPlanes *string `json:"control_planes,omitempty"`
+	// Cni The Container Network Interface (CNI) used in the cluster.
+	Cni string `json:"cni"`
 
-	// CpMultiAz Flag to enable multi-availability zone for the control plane
-	CpMultiAz *bool `json:"cp_multi_az,omitempty"`
+	// ControlPlanes The control plane sizing of the cluster.
+	ControlPlanes string `json:"control_planes"`
 
-	// CpSubregions List of subregions where control plane components are deployed
-	CpSubregions *[]string `json:"cp_subregions,omitempty"`
-	Description  *string   `json:"description,omitempty"`
+	// CpMultiAz If `true`, multi-Subregion deployment is enabled for the control plane. If `false`, it is disabled.
+	CpMultiAz bool `json:"cp_multi_az"`
 
-	// DisableApiTermination Flag to prevent accidental cluster deletion
-	//
-	// Example: false
+	// CpSubregions The Subregions on which the control plane components are deployed.
+	CpSubregions []string `json:"cp_subregions"`
+
+	// Description An optional description of the cluster.
+	Description *string `json:"description,omitempty"`
+
+	// DisableApiTermination If `true`, cluster deletion through the API is disabled. If `false`, it is enabled.
 	DisableApiTermination *bool `json:"disable_api_termination,omitempty"`
 
-	// MaintenanceWindow Configuration for automated maintenance windows
+	// ExpectedControlPlanes The type of control plane size that is expected.
+	ExpectedControlPlanes *string `json:"expected_control_planes,omitempty"`
+
+	// ExpectedVersion The version of Kubernetes that is expected to be deployed during maintenance.
+	ExpectedVersion *string `json:"expected_version,omitempty"`
+
+	// Id The Universally Unique Identifier (UUID) of the cluster.
+	Id string `json:"id"`
+
+	// MaintenanceWindow The configuration for automated maintenance windows.
 	MaintenanceWindow *Maintenance `json:"maintenance_window,omitempty"`
 
-	// Name Unique cluster name per project, must start with a letter and contain only lowercase letters, numbers, or hyphens
-	//
-	// Example: awesome-cluster
+	// Name A unique name for the cluster within the project.
 	Name string `json:"name"`
 
-	// ProjectId Unique identifier of the project this cluster belongs to
-	ProjectId string             `json:"project_id"`
-	Quirks    *[]string          `json:"quirks,omitempty"`
-	Tags      *map[string]string `json:"tags,omitempty"`
+	// ProjectId The ID of the project this cluster belongs to.
+	ProjectId string `json:"project_id"`
 
-	// Version Version of Kubernetes to be deployed
+	// Statuses The status information of the cluster.
+	Statuses Statuses `json:"statuses"`
+
+	// Tags The key/value combinations of the tags associated with the cluster, in the following format&#58; `&quot;tags&quot;:{&quot;TAGKEY1&quot;:&quot;TAGVALUE1&quot;,&quot;TAGKEY2&quot;:&quot;TAGVALUE2&quot;}`.
+	Tags map[string]string `json:"tags"`
+
+	// Version The Kubernetes version deployed for the cluster. For more information, see [GetKubernetesVersions](#getkubernetesversions).
 	Version string `json:"version"`
 }
 
-// ClusterInputTemplate defines model for ClusterInputTemplate.
-type ClusterInputTemplate struct {
-	// AdminLbu Flag to enable admin load balancer for cluster management
+// ClusterInput Information about the cluster configuration.
+type ClusterInput struct {
+	// AdminLbu If `true`, load balancer administration is enabled for cluster management. If `false`, it is disabled.
 	AdminLbu *bool `json:"admin_lbu,omitempty"`
 
-	// AdminWhitelist List of CIDR blocks or IP addresses allowed to access the Kubernetes API
+	// AdminWhitelist The list of CIDR blocks or IPs allowed to access the cluster via the Kubernetes API.
 	AdminWhitelist []string `json:"admin_whitelist"`
 
-	// AdmissionFlags Configuration for Kubernetes admission controllers
-	AdmissionFlags   *AdmissionFlagsInput `json:"admission_flags,omitempty"`
-	AutoMaintenances *AutoMaintenances    `json:"auto_maintenances,omitempty"`
+	// AdmissionFlags The configuration for Kubernetes admission controllers.
+	AdmissionFlags *AdmissionFlagsInput `json:"admission_flags,omitempty"`
 
-	// CidrPods CIDR block for Kubernetes pods network
-	//
-	// Example: 10.91.0.0/16
-	CidrPods *string `json:"cidr_pods,omitempty"`
+	// Auth The authentication strategy used to access the cluster.
+	Auth *AuthStrategy `json:"auth,omitempty"`
 
-	// CidrService CIDR block for Kubernetes services network
-	//
-	// Example: 10.92.0.0/16
-	CidrService *string `json:"cidr_service,omitempty"`
+	// AutoMaintenances The configuration for automated maintenance windows.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	AutoMaintenances *AutoMaintenances `json:"auto_maintenances,omitempty"`
 
-	// ClusterDns IP address for cluster DNS service
-	//
-	// Example: 10.92.0.10
+	// CidrPods The CIDR block for Kubernetes pods' network.
+	CidrPods string `json:"cidr_pods"`
+
+	// CidrService The CIDR block for the Kubernetes services' network.
+	CidrService string `json:"cidr_service"`
+
+	// ClusterDns The IP for the cluster's DNS service.
 	ClusterDns *string `json:"cluster_dns,omitempty"`
 
-	// ControlPlanes Size of control plane deployment for the cluster
+	// Cni The Container Network Interface to use in the cluster
+	Cni *string `json:"cni,omitempty"`
+
+	// ControlPlanes The size of control plane deployment for the cluster. For more information, see [About OKS > Control Planes](https://docs.outscale.com/en/userguide/About-OKS.html#_control_planes).
 	ControlPlanes *string `json:"control_planes,omitempty"`
-	Description   *string `json:"description,omitempty"`
 
-	// DisableApiTermination Flag to prevent accidental cluster deletion
-	//
-	// Example: false
-	DisableApiTermination *bool        `json:"disable_api_termination,omitempty"`
-	MaintenanceWindow     *Maintenance `json:"maintenance_window,omitempty"`
+	// CpMultiAz If `true`, multi-Subregion deployment is enabled for the control plane. If `false`, it is disabled.
+	CpMultiAz *bool `json:"cp_multi_az,omitempty"`
 
-	// ProjectId Unique identifier of the project this cluster belongs to
-	ProjectId string    `json:"project_id"`
-	Quirks    *[]string `json:"quirks,omitempty"`
+	// CpSubregions The list of Subregions where control plane components are deployed.
+	CpSubregions *[]string `json:"cp_subregions,omitempty"`
 
-	// Tags Key-value pairs for cluster metadata
-	//
-	// Example: {"key":"value"}
+	// Description A description of the cluster.
+	Description *string `json:"description,omitempty"`
+
+	// DisableApiTermination If `true`, cluster deletion through the API is disabled. If `false`, it is enabled.
+	DisableApiTermination *bool `json:"disable_api_termination,omitempty"`
+
+	// MaintenanceWindow The configuration for automated maintenance windows.
+	MaintenanceWindow *Maintenance `json:"maintenance_window,omitempty"`
+
+	// Name A unique name for the cluster within the project.
+	Name string `json:"name"`
+
+	// ProjectId The ID of the project in which you want to create a cluster.
+	ProjectId string `json:"project_id"`
+
+	// Quirks The list of special configurations or behaviors for the cluster.
+	Quirks *[]string `json:"quirks,omitempty"`
+
+	// Tags The key/value combinations of the tags associated with the cluster's metadata, in the following format&#58; `&quot;tags&quot;:{&quot;TAGKEY1&quot;:&quot;TAGVALUE1&quot;,&quot;TAGKEY2&quot;:&quot;TAGVALUE2&quot;}`.
 	Tags *map[string]string `json:"tags,omitempty"`
 
-	// Version Version of Kubernetes to be deployed
+	// Version The Kubernetes version to be deployed for the cluster. For more information, see [GetKubernetesVersions](#getkubernetesversions).
+	Version string `json:"version"`
+}
+
+// ClusterInputTemplate Information about the default cluster template.
+type ClusterInputTemplate struct {
+	// AdminLbu If `true`, the admin load balancer for cluster management is enabled. If `false`, it is disabled.
+	AdminLbu *bool `json:"admin_lbu,omitempty"`
+
+	// AdminWhitelist The list of CIDR blocks or IPs allowed to access the cluster via the Kubernetes API.
+	AdminWhitelist []string `json:"admin_whitelist"`
+
+	// AdmissionFlags The configuration for Kubernetes admission controllers.
+	AdmissionFlags *AdmissionFlagsInput `json:"admission_flags,omitempty"`
+
+	// AutoMaintenances The configuration for automated maintenance windows.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	AutoMaintenances *AutoMaintenances `json:"auto_maintenances,omitempty"`
+
+	// CidrPods The CIDR block of the Kubernetes pods' network.
+	CidrPods *string `json:"cidr_pods,omitempty"`
+
+	// CidrService The CIDR block of the Kubernetes pods' network.
+	CidrService *string `json:"cidr_service,omitempty"`
+
+	// ClusterDns The IP for the cluster DNS service.
+	ClusterDns *string `json:"cluster_dns,omitempty"`
+
+	// ControlPlanes The control plane type of the cluster.
+	ControlPlanes *string `json:"control_planes,omitempty"`
+
+	// Description The description of the cluster.
+	Description *string `json:"description,omitempty"`
+
+	// DisableApiTermination If `true`, cluster deletion through the API is disabled. If `false`, it is enabled.
+	DisableApiTermination *bool `json:"disable_api_termination,omitempty"`
+
+	// MaintenanceWindow The configuration for automated maintenance windows.
+	MaintenanceWindow *Maintenance `json:"maintenance_window,omitempty"`
+
+	// ProjectId The ID of the project to which this cluster belongs to.
+	ProjectId string `json:"project_id"`
+
+	// Quirks A list of special configurations or behaviors for the cluster.
+	Quirks *[]string `json:"quirks,omitempty"`
+
+	// Tags The key/value combinations of the tags associated with the cluster's metadata, in the following format&#58; `&quot;tags&quot;:{&quot;TAGKEY1&quot;:&quot;TAGVALUE1&quot;,&quot;TAGKEY2&quot;:&quot;TAGVALUE2&quot;}`.
+	Tags *map[string]string `json:"tags,omitempty"`
+
+	// Version The Kubernetes version deployed for the cluster. For more information, see [GetKubernetesVersions](#getkubernetesversions).
 	Version string `json:"version"`
 }
 
 // ClusterResponse defines model for ClusterResponse.
 type ClusterResponse struct {
+	// Cluster Information about the cluster.
 	Cluster Cluster `json:"Cluster"`
 
 	// ResponseContext Information about the context of the response.
 	ResponseContext ResponseContext `json:"ResponseContext"`
 }
 
-// ClusterResponseList defines model for ClusterResponseList.
+// ClusterResponseList Information about the clusters associated with a project.
 type ClusterResponseList struct {
-	// Clusters List of clusters retrieved from the API
-	Clusters   []Cluster  `json:"Clusters"`
+	// Clusters Information about the clusters.
+	Clusters []Cluster `json:"Clusters"`
+
+	// Pagination Information used to split large lists of results into multiple responses (either cursor or offset-based).
 	Pagination Pagination `json:"Pagination"`
 
 	// ResponseContext Information about the context of the response.
@@ -581,34 +659,58 @@ type ClusterResponseList struct {
 // ClusterStatus defines model for ClusterStatus.
 type ClusterStatus string
 
-// ClusterUpdate defines model for ClusterUpdate.
+// ClusterUpdate Information about the updated cluster configuration.
 type ClusterUpdate struct {
-	AdminWhitelist   *[]string            `json:"admin_whitelist,omitempty"`
-	AdmissionFlags   *AdmissionFlagsInput `json:"admission_flags,omitempty"`
-	Auth             *AuthStrategy        `json:"auth,omitempty"`
-	AutoMaintenances *AutoMaintenances    `json:"auto_maintenances,omitempty"`
+	// AdminWhitelist The updated list of CIDR blocks or IPs allowed to access the cluster via the Kubernetes API.
+	AdminWhitelist *[]string `json:"admin_whitelist,omitempty"`
 
-	// ControlPlanes Size of control plane deployment for the cluster
-	ControlPlanes         *string            `json:"control_planes,omitempty"`
-	Description           *string            `json:"description,omitempty"`
-	DisableApiTermination *bool              `json:"disable_api_termination,omitempty"`
-	MaintenanceWindow     *Maintenance       `json:"maintenance_window,omitempty"`
-	Quirks                *[]string          `json:"quirks,omitempty"`
-	Tags                  *map[string]string `json:"tags,omitempty"`
-	Version               *string            `json:"version,omitempty"`
+	// AdmissionFlags The updated configuration for Kubernetes admission controllers.
+	AdmissionFlags *AdmissionFlagsInput `json:"admission_flags,omitempty"`
+
+	// Auth The authentication strategy used to access the cluster.
+	Auth *AuthStrategy `json:"auth,omitempty"`
+
+	// AutoMaintenances The updated configuration for automated maintenance windows.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	AutoMaintenances *AutoMaintenances `json:"auto_maintenances,omitempty"`
+
+	// Cni The updated Container Network Interface (CNI) version for the cluster. Note that a versioned CNI can only be upgraded by one minor version at a time, and cannot be downgraded. Use 'none' to remove the current CNI.
+	Cni *string `json:"cni,omitempty"`
+
+	// ControlPlanes The size of the control plane deployment for the cluster.
+	ControlPlanes *string `json:"control_planes,omitempty"`
+
+	// Description The updated description of the cluster.
+	Description *string `json:"description,omitempty"`
+
+	// DisableApiTermination If `true`, cluster deletion through the API is disabled. If `false`, it is enabled.
+	DisableApiTermination *bool `json:"disable_api_termination,omitempty"`
+
+	// MaintenanceWindow The updated configuration for automated maintenance windows.
+	MaintenanceWindow *Maintenance `json:"maintenance_window,omitempty"`
+
+	// Quirks The updated list of special configurations or behaviors for the cluster.
+	Quirks *[]string `json:"quirks,omitempty"`
+
+	// Tags The updated key/value combinations of the tags associated with the cluster's metadata, in the following format&#58; `&quot;tags&quot;:{&quot;TAGKEY1&quot;:&quot;TAGVALUE1&quot;,&quot;TAGKEY2&quot;:&quot;TAGVALUE2&quot;}`.
+	Tags *map[string]string `json:"tags,omitempty"`
+
+	// Version The updated version of Kubernetes for the cluster. For more information, see [GetKubernetesVersions](#getkubernetesversions).
+	Version *string `json:"version,omitempty"`
 }
 
 // ControlPlanesResponse defines model for ControlPlanesResponse.
 type ControlPlanesResponse struct {
-	// ControlPlanes List of available control plane types
+	// ControlPlanes The list of available control plane types.
 	ControlPlanes []string `json:"ControlPlanes"`
 
 	// ResponseContext Information about the context of the response.
 	ResponseContext ResponseContext `json:"ResponseContext"`
 }
 
-// Cursor defines model for Cursor.
+// Cursor Information about the position in the result list for pagination.
 type Cursor struct {
+	// NextCursor The pagination token indicating where the next set of results should start.
 	NextCursor *string `json:"next_cursor,omitempty"`
 }
 
@@ -617,15 +719,83 @@ type DetailResponse struct {
 	// ResponseContext Information about the context of the response.
 	ResponseContext ResponseContext `json:"ResponseContext"`
 
-	// Detail Detailed message related to the API response
+	// Detail A detailed message related to the API response.
 	Detail string `json:"detail"`
 }
 
-// ErrorItem defines model for ErrorItem.
+// DetailsResponse defines model for DetailsResponse.
+type DetailsResponse struct {
+	// Details Details about the response.
+	Details string `json:"Details"`
+
+	// ResponseContext Information about the context of the response.
+	ResponseContext ResponseContext `json:"ResponseContext"`
+}
+
+// EimUser The name of the EIM user.
+type EimUser struct {
+	// AccessKeys A list of access keys.
+	AccessKeys *[]AccessKey `json:"AccessKeys,omitempty"`
+
+	// UserName The name of the EIM user.
+	UserName string `json:"UserName"`
+}
+
+// EimUserResponse defines model for EimUserResponse.
+type EimUserResponse struct {
+	// EimUser The name of the EIM user.
+	EimUser EimUser `json:"EimUser"`
+
+	// ResponseContext Information about the context of the response.
+	ResponseContext ResponseContext `json:"ResponseContext"`
+}
+
+// EimUserType The type of EIM user.
+type EimUserType struct {
+	// Description The description of the EIM user.
+	Description *string `json:"Description"`
+
+	// UserType The type of the EIM user.
+	UserType string `json:"UserType"`
+}
+
+// EimUserTypesResponse defines model for EimUserTypesResponse.
+type EimUserTypesResponse struct {
+	// EimUserTypes Information about the EIM user types.
+	EimUserTypes []EimUserType `json:"EimUserTypes"`
+
+	// ResponseContext Information about the context of the response.
+	ResponseContext ResponseContext `json:"ResponseContext"`
+}
+
+// EimUsersResponse defines model for EimUsersResponse.
+type EimUsersResponse struct {
+	// EimUsers A list of EIM users.
+	EimUsers *[]EimUser `json:"EimUsers,omitempty"`
+
+	// ResponseContext Information about the context of the response.
+	ResponseContext ResponseContext `json:"ResponseContext"`
+}
+
+// EnryptedResponse defines model for EnryptedResponse.
+type EnryptedResponse struct {
+	// Data Encrypted data in Base64 format.
+	Data string `json:"Data"`
+
+	// ResponseContext Information about the context of the response.
+	ResponseContext ResponseContext `json:"ResponseContext"`
+}
+
+// ErrorItem Information about the error.
 type ErrorItem struct {
-	Code    string            `json:"Code"`
+	// Code The error code.
+	Code string `json:"Code"`
+
+	// Details Details about the error.
 	Details ErrorItem_Details `json:"Details"`
-	Type    string            `json:"Type"`
+
+	// Type The type of error.
+	Type string `json:"Type"`
 }
 
 // ErrorItemDetails0 defines model for ErrorItem.Details.0.
@@ -634,22 +804,23 @@ type ErrorItemDetails0 = string
 // ErrorItemDetails1 defines model for ErrorItem.Details.1.
 type ErrorItemDetails1 = []ValidationDetail
 
-// ErrorItem_Details defines model for ErrorItem.Details.
+// ErrorItem_Details Details about the error.
 type ErrorItem_Details struct {
 	union json.RawMessage
 }
 
 // ErrorResponse defines model for ErrorResponse.
 type ErrorResponse struct {
+	// Errors A list of errors.
 	Errors []ErrorItem `json:"Errors"`
 
 	// ResponseContext Information about the context of the response.
 	ResponseContext ResponseContext `json:"ResponseContext"`
 }
 
-// KubeconfigData defines model for KubeconfigData.
+// KubeconfigData Information about the kubeconfig for the cluster.
 type KubeconfigData struct {
-	// Kubeconfig Kubernetes configuration file content for cluster access
+	// Kubeconfig The content of the kubeconfig file used to configure access to the cluster.
 	Kubeconfig string `json:"kubeconfig" log:"sensitive"`
 }
 
@@ -666,159 +837,205 @@ type KubernetesVersionsResponse struct {
 	// ResponseContext Information about the context of the response.
 	ResponseContext ResponseContext `json:"ResponseContext"`
 
-	// Versions List of available Kubernetes versions
+	// Versions A list of available Kubernetes versions.
 	Versions []string `json:"Versions"`
 }
 
-// Maintenance defines model for Maintenance.
+// Maintenance Information about the maintenance window configuration.
 type Maintenance struct {
-	// DurationHours Duration of the maintenance window in hours
+	// DurationHours The duration of the maintenance window, in hours.
 	DurationHours int `json:"duration_hours"`
 
-	// StartHour Hour of the day when maintenance window starts (0-23)
+	// StartHour The starting time of the maintenance window, in hours.
 	StartHour int `json:"start_hour"`
 
-	// Tz Timezone for the maintenance window
+	// Tz The timezone for the maintenance window.
 	Tz *string `json:"tz,omitempty"`
 
-	// WeekDay Day of the week for the maintenance window
+	// WeekDay The weekday on which the maintenance window begins.
 	WeekDay MaintenanceWeekDay `json:"week_day"`
 }
 
-// MaintenanceWeekDay Day of the week for the maintenance window
+// MaintenanceWeekDay The weekday on which the maintenance window begins.
 type MaintenanceWeekDay string
 
-// MaintenanceWindow defines model for MaintenanceWindow.
+// MaintenanceWindow Information about the maintenance window configuration.
 type MaintenanceWindow struct {
-	// DurationHours Duration of the maintenance window in hours
+	// DurationHours The duration of the maintenance window, in hours.
 	DurationHours *int `json:"duration_hours,omitempty"`
 
-	// Enabled Flag to enable or disable the maintenance window
+	// Enabled If `true`, a maintenance window is enabled.
 	Enabled *bool `json:"enabled,omitempty"`
 
-	// StartHour Hour of the day when maintenance window starts (0-23)
+	// StartHour The starting time of the maintenance window, in hours.
 	StartHour *int `json:"start_hour,omitempty"`
 
-	// Tz Timezone for the maintenance window
+	// Tz The timezone for the maintenance window.
 	Tz *string `json:"tz,omitempty"`
 
-	// WeekDay Day of the week for the maintenance window
+	// WeekDay The weekday on which the maintenance window begins.
 	WeekDay *MaintenanceWindowWeekDay `json:"week_day,omitempty"`
 }
 
-// MaintenanceWindowWeekDay Day of the week for the maintenance window
+// MaintenanceWindowWeekDay The weekday on which the maintenance window begins.
 type MaintenanceWindowWeekDay string
 
-// Net defines model for Net.
+// Net Information about the Net.
 type Net struct {
-	// DhcpOptionsSetId The ID of the DHCP options set (or default if you want to associate the default one).
+	// DhcpOptionsSetId The ID of the DHCP options set.
 	DhcpOptionsSetId string `json:"DhcpOptionsSetId"`
 
-	// IpRange The IP range for the Net, in CIDR notation (for example, 10.0.0.0/16).
+	// IpRange The IP range for the Net, in CIDR notation (for example, `10.0.0.0/16`)
 	IpRange string `json:"IpRange"`
 
 	// NetId The ID of the Net.
 	NetId string `json:"NetId"`
 
-	// State The state of the Net (pending | available | deleting).
+	// State The state of the Net (`pending` | `available` | `deleting`).
 	State string `json:"State"`
 
-	// Tenancy The VM tenancy in a Net.
+	// Tenancy The VM tenancy in the Net.
 	Tenancy string `json:"Tenancy"`
 }
 
-// NetPeeringAcceptance defines model for NetPeeringAcceptance.
+// NetPeeringAcceptance The custom resource used to accept the Net peering.
 type NetPeeringAcceptance struct {
-	// ApiVersion Version of the NetPeeringAcceptance API being used
+	// ApiVersion The Net peering API version in use.
 	ApiVersion string `json:"apiVersion"`
 
-	// Kind Resource type, always 'NetPeeringAcceptance' for netpeering acceptance resources
+	// Kind The resource type, always `NetPeeringAcceptance`.
 	Kind string `json:"kind"`
 
-	// Metadata Metadata information for the netpeering acceptance
+	// Metadata The metadata information for the Net peering.
 	Metadata NetpeeringsNetpeeringSchemaMetadata `json:"metadata"`
 
-	// Spec Specification of the netpeering acceptance configuration
+	// Spec The configuration for accepting the Net peering.
 	Spec SpecNetPeeringAcceptance `json:"spec"`
 }
 
 // NetPeeringRequest defines model for NetPeeringRequest.
 type NetPeeringRequest struct {
-	// ApiVersion Version of the NetPeeringRequest API being used
+	// ApiVersion The Net peering API version in use.
 	ApiVersion string `json:"apiVersion"`
 
-	// Kind Resource type, always 'NetPeeringRequest' for netpeering request resources
+	// Kind The resource type, always `NetPeeringRequest`.
 	Kind string `json:"kind"`
 
-	// Metadata Metadata information for the netpeering request
+	// Metadata The metadata information for the Net peering.
 	Metadata NetpeeringsNetpeeringSchemaMetadata `json:"metadata"`
 
-	// Spec Specification of the netpeering request configuration
+	// Spec The configuration for the custom resource used to request a Net peering.
 	Spec SpecNetPeeringRequest `json:"spec"`
+}
+
+// NetSpecific Information about the network-specific configuration.
+type NetSpecific struct {
+	// DisableLanSecurityGroups The value used to modify the firewall behavior within the VPC.
+	DisableLanSecurityGroups bool `json:"disable_lan_security_groups"`
 }
 
 // NetsResponse defines model for NetsResponse.
 type NetsResponse struct {
-	// Nets Information about the described Nets
+	// Nets Net details associated with the project.
 	Nets []Net `json:"Nets"`
 
 	// ResponseContext Information about the context of the response.
 	ResponseContext ResponseContext `json:"ResponseContext"`
 }
 
-// Nodepool defines model for Nodepool.
+// Nodepool Information about the node pool.
 type Nodepool struct {
-	// ApiVersion Version of the Nodepool API being used
+	// ApiVersion The node pool API version in use.
 	ApiVersion string `json:"apiVersion"`
 
-	// Kind Resource type, always 'Nodepool' for nodepool resources
+	// Kind The resource type, always `Nodepool` for node pool resources.
 	Kind string `json:"kind"`
 
-	// Metadata Metadata information for the nodepool
+	// Metadata The metadata information for the node pool.
 	Metadata NodepoolsNodepoolSchemaMetadata `json:"metadata"`
 
-	// Spec Specification of the nodepool configuration
+	// Spec The specification for the node pool configuration.
 	Spec Spec `json:"spec"`
 }
 
-// OKSQuotas defines model for OKSQuotas.
+// OKSQuotas Information about your quotas.
 type OKSQuotas struct {
-	CPSubregions       []string `json:"CPSubregions"`
-	ClustersPerProject int      `json:"ClustersPerProject"`
+	// CPSubregions The list of available Subregions.
+	CPSubregions []string `json:"CPSubregions"`
 
-	// KubeVersions Maximum allowed value for this quota
+	// ClustersPerProject The maximum allowed number of clusters per project.
+	ClustersPerProject int `json:"ClustersPerProject"`
+
+	// KubeVersions The list of available Kubernetes versions.
 	KubeVersions []string `json:"KubeVersions"`
-	Projects     int      `json:"Projects"`
+
+	// Projects The maximum allowed number of projects.
+	Projects int `json:"Projects"`
 }
 
-// Offset defines model for Offset.
+// Offset Information about the current pagination state when using offset-based pagination.
 type Offset struct {
+	// Limit The maximum number of results returned per page.
 	Limit *int `json:"limit,omitempty"`
-	Page  *int `json:"page,omitempty"`
+
+	// Page The page number of the current results.
+	Page *int `json:"page,omitempty"`
+
+	// Total The total number of available results.
 	Total *int `json:"total,omitempty"`
 }
 
-// OpenIdConnectConfig defines model for OpenIdConnectConfig.
+// OpenIdConnectConfig The configuration parameters to activate the OpenID Connect (OIDC) authentication protocol.
 type OpenIdConnectConfig struct {
-	// ClientId The client id that all tokens must be issued for.
-	ClientId     string    `json:"client-id"`
-	GroupsClaim  *[]string `json:"groups-claim,omitempty"`
-	GroupsPrefix *string   `json:"groups-prefix,omitempty"`
+	// ClientId The client ID provided by the OIDC provider. This will be used by the cluster to connect to the server.
+	ClientId string `json:"client-id"`
 
-	// IssuerUrl The URL of the provider that allows the API server to discover public signing keys.
-	IssuerUrl      string             `json:"issuer-url"`
-	RequiredClaim  *map[string]string `json:"required-claim,omitempty"`
-	UsernameClaim  *string            `json:"username-claim,omitempty"`
-	UsernamePrefix *string            `json:"username-prefix,omitempty"`
+	// GroupsClaim A JSON Web Token (JWT) claim provided by the OIDC provider. This will be used to retrieve the user's group on the Kubernetes side.
+	GroupsClaim *[]string `json:"groups-claim,omitempty"`
+
+	// GroupsPrefix A prefix added to the Kubernetes group, to prevent clashing with existing names (for example, `oidc:`).
+	GroupsPrefix *string `json:"groups-prefix,omitempty"`
+
+	// IssuerUrl The server URL of the OIDC provider, using the HTTPS protocol (`https://`).
+	IssuerUrl string `json:"issuer-url"`
+
+	// RequiredClaim The key/value combination of OIDC claims that must be included in the ID token for the user to authenticate. If not specified, no claim-based restrictions are enforced.
+	RequiredClaim *map[string]OpenIdConnectConfig_RequiredClaim_AdditionalProperties `json:"required-claim,omitempty"`
+
+	// UsernameClaim A JSON Web Token (JWT) claim provided by the OIDC provider. This will be used to retrieve the username on the Kubernetes side.
+	UsernameClaim *string `json:"username-claim,omitempty"`
+
+	// UsernamePrefix A prefix added to the Kubernetes username, to prevent clashing with existing names (for example, `oidc:`).
+	UsernamePrefix *string `json:"username-prefix,omitempty"`
 }
 
-// Pagination defines model for Pagination.
+// OpenIdConnectConfigRequiredClaim0 defines model for OpenIdConnectConfig.RequiredClaim.0.
+type OpenIdConnectConfigRequiredClaim0 = string
+
+// OpenIdConnectConfigRequiredClaim1 defines model for OpenIdConnectConfig.RequiredClaim.1.
+type OpenIdConnectConfigRequiredClaim1 = bool
+
+// OpenIdConnectConfigRequiredClaim2 defines model for OpenIdConnectConfig.RequiredClaim.2.
+type OpenIdConnectConfigRequiredClaim2 = int
+
+// OpenIdConnectConfigRequiredClaim3 defines model for OpenIdConnectConfig.RequiredClaim.3.
+type OpenIdConnectConfigRequiredClaim3 = float32
+
+// OpenIdConnectConfig_RequiredClaim_AdditionalProperties defines model for OpenIdConnectConfig.required-claim.AdditionalProperties.
+type OpenIdConnectConfig_RequiredClaim_AdditionalProperties struct {
+	union json.RawMessage
+}
+
+// Pagination Information used to split large lists of results into multiple responses (either cursor or offset-based).
 type Pagination struct {
+	// Cursor Information used for cursor-based pagination.
 	Cursor *Cursor `json:"cursor,omitempty"`
+
+	// Offset Information used for offset-based pagination.
 	Offset *Offset `json:"offset,omitempty"`
 }
 
-// PermissionsOnResource defines model for PermissionsOnResource.
+// PermissionsOnResource Information about the permissions for a resource.
 type PermissionsOnResource struct {
 	// AccountIds One or more account IDs that the permission is associated with.
 	AccountIds []string `json:"AccountIds"`
@@ -827,77 +1044,85 @@ type PermissionsOnResource struct {
 	GlobalPermission int `json:"GlobalPermission"`
 }
 
-// Project defines model for Project.
+// Project Information about the project.
 type Project struct {
-	// Cidr CIDR block associated with the project's VPC
+	// Cidr The CIDR block associated with the Net of the project.
 	Cidr string `json:"cidr"`
 
-	// CreatedAt Timestamp when the project was created
-	CreatedAt time.Time  `json:"created_at"`
+	// CreatedAt The timestamp when the project was created.
+	CreatedAt time.Time `json:"created_at"`
+
+	// DeletedAt The timestamp when the project was deleted (if applicable).
 	DeletedAt *time.Time `json:"deleted_at,omitempty"`
 
-	// Description Optional description of the project
+	// Description A description for the project.
 	Description *string `json:"description,omitempty"`
 
-	// DisableApiTermination Flag to prevent accidental project deletion
-	//
-	// Example: false
+	// DisableApiTermination If `true`, project deletion through the API is disabled. If `false`, it is enabled.
 	DisableApiTermination *bool `json:"disable_api_termination,omitempty"`
 
-	// Id Unique UUID of the project
+	// Id The ID of the project.
 	Id string `json:"id"`
 
-	// Name Unique project name per account
+	// Name The name of the project.
 	Name string `json:"name"`
 
-	// Region Region where the project is deployed
+	// NetSpecific The field to configure network-specific behavior for the VPC of the project.
+	NetSpecific *NetSpecific `json:"net_specific,omitempty"`
+
+	// Region The Region on which the project is deployed.
 	Region string        `json:"region"`
 	Status ProjectStatus `json:"status"`
 
-	// Tags Key-value pairs tags
+	// Tags The key/value combinations of the tags associated with the resource, in the following format&#58; `&quot;tags&quot;:{&quot;TAGKEY1&quot;:&quot;TAGVALUE1&quot;,&quot;TAGKEY2&quot;:&quot;TAGVALUE2&quot;}`.
 	Tags map[string]string `json:"tags"`
 
-	// UpdatedAt Timestamp when the project was last updated
+	// UpdatedAt The timestamp when the project was last updated.
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
-// ProjectInput defines model for ProjectInput.
+// ProjectInput Information about the project configuration.
 type ProjectInput struct {
-	// Cidr CIDR block associated with the project's VPC
+	// Cidr The CIDR block to associate with the Net of the project.
 	Cidr string `json:"cidr"`
 
-	// Description Optional description of the project
+	// Description A description for the project.
 	Description *string `json:"description,omitempty"`
 
-	// DisableApiTermination Flag to prevent accidental project deletion
-	//
-	// Example: false
+	// DisableApiTermination If `true`, project deletion through the API is disabled. If `false`, it is enabled.
 	DisableApiTermination *bool `json:"disable_api_termination,omitempty"`
 
-	// Name Unique name for the project, must start with a letter and contain only lowercase letters, numbers, or hyphens
-	//
-	// Example: awesome-project
-	Name   string    `json:"name"`
+	// Name A unique name for the project. Must start with a letter and contain only lowercase letters, numbers, or hyphens.
+	Name string `json:"name"`
+
+	// NetSpecific Network-specific configuration for the project.
+	NetSpecific *NetSpecific `json:"net_specific,omitempty"`
+
+	// Quirks A list of special configurations or behaviors for the project.
 	Quirks *[]string `json:"quirks,omitempty"`
 
-	// Region Region where the project is deployed
-	Region string             `json:"region"`
-	Tags   *map[string]string `json:"tags,omitempty"`
+	// Region The Region on which the project is deployed.
+	Region string `json:"region"`
+
+	// Tags The key/value combinations of the tags associated with the resource, in the following format&#58; `&quot;tags&quot;:{&quot;TAGKEY1&quot;:&quot;TAGVALUE1&quot;,&quot;TAGKEY2&quot;:&quot;TAGVALUE2&quot;}`.
+	Tags *map[string]string `json:"tags,omitempty"`
 }
 
 // ProjectResponse defines model for ProjectResponse.
 type ProjectResponse struct {
+	// Project Information about the project.
 	Project Project `json:"Project"`
 
 	// ResponseContext Information about the context of the response.
 	ResponseContext ResponseContext `json:"ResponseContext"`
 }
 
-// ProjectResponseList defines model for ProjectResponseList.
+// ProjectResponseList Information about the retrieved projects.
 type ProjectResponseList struct {
+	// Pagination Information used to split large lists of results into multiple responses (either cursor or offset-based).
 	Pagination Pagination `json:"Pagination"`
 
-	// Projects List of projects retrieved from the API
+	// Projects The list of retrieved projects.
 	Projects []Project `json:"Projects"`
 
 	// ResponseContext Information about the context of the response.
@@ -907,17 +1132,24 @@ type ProjectResponseList struct {
 // ProjectStatus defines model for ProjectStatus.
 type ProjectStatus string
 
-// ProjectUpdate defines model for ProjectUpdate.
+// ProjectUpdate Information about the updated project configuration.
 type ProjectUpdate struct {
-	Description           *string            `json:"description,omitempty"`
-	DisableApiTermination *bool              `json:"disable_api_termination,omitempty"`
-	Quirks                *[]string          `json:"quirks,omitempty"`
-	Tags                  *map[string]string `json:"tags,omitempty"`
+	// Description The updated description for the project.
+	Description *string `json:"description,omitempty"`
+
+	// DisableApiTermination If `true`, project deletion through the API is disabled. If `false`, it is enabled.
+	DisableApiTermination *bool `json:"disable_api_termination,omitempty"`
+
+	// Quirks The updated list of special configurations or behaviors for the project.
+	Quirks *[]string `json:"quirks,omitempty"`
+
+	// Tags The updated key/value combinations of the tags associated with the project's metadata, in the following format&#58; `&quot;tags&quot;:{&quot;TAGKEY1&quot;:&quot;TAGVALUE1&quot;,&quot;TAGKEY2&quot;:&quot;TAGVALUE2&quot;}`.
+	Tags *map[string]string `json:"tags,omitempty"`
 }
 
-// PublicIp defines model for PublicIp.
+// PublicIp Information about the public IP.
 type PublicIp struct {
-	// PublicIp The public IP.
+	// PublicIp The address of the public IP.
 	PublicIp string `json:"PublicIp"`
 
 	// PublicIpId The allocation ID of the public IP.
@@ -929,52 +1161,52 @@ type PublicIp struct {
 
 // PublicIpsResponse defines model for PublicIpsResponse.
 type PublicIpsResponse struct {
-	// PublicIps Public IP details associated with the project
+	// PublicIps The public IP details associated with the project.
 	PublicIps []PublicIp `json:"PublicIps"`
 
 	// ResponseContext Information about the context of the response.
 	ResponseContext ResponseContext `json:"ResponseContext"`
 }
 
-// Quotas defines model for Quotas.
+// Quotas Information about the quotas.
 type Quotas struct {
-	// AccountId Unique identifier for the account
+	// AccountId The ID of the account.
 	AccountId string `json:"AccountId"`
 
-	// Description Detailed description of the quota
+	// Description A detailed description of the quota.
 	Description string `json:"Description"`
 
-	// MaxValue Maximum allowed value for this quota
+	// MaxValue The maximum allowed value for the quota.
 	MaxValue int `json:"MaxValue"`
 
-	// Name Quota name
+	// Name The name of the quota.
 	Name string `json:"Name"`
 
-	// QuotaCollection Category or group to which the quota belongs
+	// QuotaCollection A category or group to which the quota belongs to.
 	QuotaCollection string `json:"QuotaCollection"`
 
-	// ShortDescription Brief summary of the quota
+	// ShortDescription A brief summary of the quota.
 	ShortDescription string `json:"ShortDescription"`
 
-	// UsedValue Current usage value for this quota
+	// UsedValue The current usage value for the quota.
 	UsedValue int `json:"UsedValue"`
 }
 
-// QuotasData defines model for QuotasData.
+// QuotasData Information about the quotas for a project.
 type QuotasData struct {
-	// Quotas List of quota details
+	// Quotas A list of quota details.
 	Quotas []Quotas `json:"quotas"`
 
-	// Subregions List of subregion details
+	// Subregions A list of Subregion details.
 	Subregions []Subregion `json:"subregions"`
 }
 
-// ResourceTag defines model for ResourceTag.
+// ResourceTag Information about the tags associated with a resource.
 type ResourceTag struct {
-	// Key The key of the tag, with a minimum of 1 character.
+	// Key The key for the tag.
 	Key string `json:"Key"`
 
-	// Value The value of the tag, between 0 and 255 characters.
+	// Value The value for the tag.
 	Value string `json:"Value"`
 }
 
@@ -984,7 +1216,7 @@ type ResponseContext struct {
 	RequestId *string `json:"RequestId,omitempty"`
 }
 
-// Snapshot defines model for Snapshot.
+// Snapshot Information about the Snapshot.
 type Snapshot struct {
 	// AccountId The account ID of the owner of the snapshot.
 	AccountId string `json:"AccountId"`
@@ -1004,7 +1236,7 @@ type Snapshot struct {
 	// SnapshotId The ID of the snapshot.
 	SnapshotId string `json:"SnapshotId"`
 
-	// State The state of the snapshot (in-queue | pending | completed | error | deleting).
+	// State The state of the snapshot (`in-queue` | `pending` | `completed` | `error` | `deleting`).
 	State SnapshotState `json:"State"`
 
 	// Tags One or more tags associated with the snapshot.
@@ -1017,7 +1249,7 @@ type Snapshot struct {
 	VolumeSize int `json:"VolumeSize"`
 }
 
-// SnapshotState The state of the snapshot (in-queue | pending | completed | error | deleting).
+// SnapshotState The state of the snapshot (`in-queue` | `pending` | `completed` | `error` | `deleting`).
 type SnapshotState string
 
 // SnapshotsResponse defines model for SnapshotsResponse.
@@ -1025,138 +1257,147 @@ type SnapshotsResponse struct {
 	// ResponseContext Information about the context of the response.
 	ResponseContext ResponseContext `json:"ResponseContext"`
 
-	// Snapshots Snapshot details associated with the project
+	// Snapshots Snapshot details associated with the project.
 	Snapshots []Snapshot `json:"Snapshots"`
 }
 
-// Spec defines model for Spec.
+// Spec Information about the specification for the node pool configuration.
 type Spec struct {
-	// AutoHealing Flag to enable automatic healing of failed nodes
+	// AutoHealing If `true`, the automatic healing of failed nodes is enabled.
 	AutoHealing bool `json:"autoHealing"`
 
-	// DesiredNodes Number of nodes desired in the nodepool
+	// DesiredNodes The number of desired nodes in the node pool.
 	DesiredNodes string `json:"desiredNodes"`
 
-	// NodeType Instance type for the nodes
+	// NodeType The type of VM for the nodes.
 	NodeType string `json:"nodeType"`
 
-	// UpgradeStrategy Configuration for managing nodepool upgrades
+	// UpgradeStrategy The configuration for managing node pool upgrades.
 	UpgradeStrategy UpgradeStrategy `json:"upgradeStrategy"`
 
-	// Volumes List of volume configurations for the nodes
+	// Volumes A list of volume configurations for the nodes.
 	Volumes []Volume `json:"volumes"`
 
-	// Zones List of availability zones where nodes should be deployed
+	// Zones A list of Subregions where nodes should be deployed.
 	Zones []string `json:"zones"`
 }
 
-// SpecNetPeeringAcceptance defines model for SpecNetPeeringAcceptance.
+// SpecNetPeeringAcceptance The configuration of the custom resource used to accept a Net peering.
 type SpecNetPeeringAcceptance struct {
-	// NetPeeringId Net Peering ID
+	// NetPeeringId The ID of the Net peering to accept.
 	NetPeeringId string `json:"netPeeringId"`
 }
 
 // SpecNetPeeringRequest defines model for SpecNetPeeringRequest.
 type SpecNetPeeringRequest struct {
-	// AccepterNetId NetID (VPC ID) of the target
+	// AccepterNetId The ID of the Net that will accept the Net peering request.
 	AccepterNetId string `json:"accepterNetId"`
 
-	// AccepterOwnerId Owner ID (Account ID) of the target
+	// AccepterOwnerId The ID of the account that owns the accepted Net.
 	AccepterOwnerId string `json:"accepterOwnerId"`
 }
 
-// Statuses defines model for Statuses.
+// Statuses Information about the status of the cluster.
 type Statuses struct {
-	// AvailableUpgrade Available Kubernetes version for upgrade if any
+	// AvailableUpgrade Any available version of Kubernetes for upgrade (if applicable). For more information, see [GetKubernetesVersions](#getkubernetesversions).
 	AvailableUpgrade *string `json:"available_upgrade,omitempty"`
 
-	// CreatedAt Timestamp when the cluster was created
-	CreatedAt time.Time      `json:"created_at"`
+	// CreatedAt The timestamp when the cluster was created.
+	CreatedAt time.Time `json:"created_at"`
+
+	// DeletedAt The timestamp when the cluster was deleted (if applicable).
 	DeletedAt *time.Time     `json:"deleted_at,omitempty"`
 	Status    *ClusterStatus `json:"status,omitempty"`
-	UpdatedAt *time.Time     `json:"updated_at,omitempty"`
+
+	// UpdatedAt The timestamp when the cluster was last updated.
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
 }
 
-// Subregion defines model for Subregion.
+// Subregion Information about the Subregion.
 type Subregion struct {
-	// LocationCode The location code (physical zone) of the Subregion
+	// LocationCode The location code (physical zone) of the Subregion.
 	LocationCode string `json:"LocationCode"`
 
-	// RegionName The name of the Region containing the Subregion
+	// RegionName The name of the Region containing the Subregion.
 	RegionName string `json:"RegionName"`
 
-	// State The state of the Subregion
+	// State The state of the Subregion.
 	State string `json:"State"`
 
-	// SubregionName The name of the Subregion
+	// SubregionName The name of the Subregion.
 	SubregionName string `json:"SubregionName"`
 }
 
-// TemplateResponseClusterInputTemplate defines model for TemplateResponse_ClusterInputTemplate_.
+// TemplateResponseClusterInputTemplate Information about the default cluster template.
 type TemplateResponseClusterInputTemplate struct {
 	// ResponseContext Information about the context of the response.
 	ResponseContext ResponseContext `json:"ResponseContext"`
 
-	// Template Template resource returned by the API
+	// Template The returned template resource.
 	Template ClusterInputTemplate `json:"Template"`
 }
 
-// TemplateResponseNetPeeringAcceptance defines model for TemplateResponse_NetPeeringAcceptance_.
+// TemplateResponseNetPeeringAcceptance The default Net peering acceptance template.
 type TemplateResponseNetPeeringAcceptance struct {
 	// ResponseContext Information about the context of the response.
 	ResponseContext ResponseContext `json:"ResponseContext"`
 
-	// Template Template resource returned by the API
+	// Template The returned template resource.
 	Template NetPeeringAcceptance `json:"Template"`
 }
 
-// TemplateResponseNetPeeringRequest defines model for TemplateResponse_NetPeeringRequest_.
+// TemplateResponseNetPeeringRequest The default Net peering request template.
 type TemplateResponseNetPeeringRequest struct {
 	// ResponseContext Information about the context of the response.
 	ResponseContext ResponseContext `json:"ResponseContext"`
 
-	// Template Template resource returned by the API
+	// Template The returned template resource.
 	Template NetPeeringRequest `json:"Template"`
 }
 
-// TemplateResponseNodepool defines model for TemplateResponse_Nodepool_.
+// TemplateResponseNodepool Information about the default node pool template.
 type TemplateResponseNodepool struct {
 	// ResponseContext Information about the context of the response.
 	ResponseContext ResponseContext `json:"ResponseContext"`
 
-	// Template Template resource returned by the API
+	// Template The returned template resource.
 	Template Nodepool `json:"Template"`
 }
 
-// TemplateResponseProjectInput defines model for TemplateResponse_ProjectInput_.
+// TemplateResponseProjectInput Information about the default project template.
 type TemplateResponseProjectInput struct {
 	// ResponseContext Information about the context of the response.
 	ResponseContext ResponseContext `json:"ResponseContext"`
 
-	// Template Template resource returned by the API
+	// Template The returned template resource.
 	Template ProjectInput `json:"Template"`
 }
 
-// UpgradeStrategy defines model for UpgradeStrategy.
+// UpgradeStrategy Information for the management of node pool upgrades.
 type UpgradeStrategy struct {
-	// AutoUpgradeEnabled Flag to enable automatic upgrades for the nodepool
+	// AutoUpgradeEnabled If `true`, automatic upgrades for the node pool are enabled.
 	AutoUpgradeEnabled bool `json:"autoUpgradeEnabled"`
 
-	// AutoUpgradeMaintenance Configuration for the automated upgrade maintenance window
+	// AutoUpgradeMaintenance The configuration for the automated upgrade maintenance window.
 	AutoUpgradeMaintenance AutoUpgradeMaintenance `json:"autoUpgradeMaintenance"`
 
-	// MaxSurge Maximum number of extra nodes that can be created during an upgrade
+	// MaxSurge The maximum number of extra nodes that can be created during an upgrade.
 	MaxSurge int `json:"maxSurge"`
 
-	// MaxUnavailable Maximum number of nodes that can be unavailable during an upgrade
+	// MaxUnavailable The maximum number of nodes that can be unavailable during an upgrade.
 	MaxUnavailable int `json:"maxUnavailable"`
 }
 
-// ValidationDetail defines model for ValidationDetail.
+// ValidationDetail Information about the validation error.
 type ValidationDetail struct {
-	Loc  []ValidationDetail_Loc_Item `json:"loc"`
-	Msg  string                      `json:"msg"`
-	Type string                      `json:"type"`
+	// Loc The location of the validation error in the request.
+	Loc []ValidationDetail_Loc_Item `json:"loc"`
+
+	// Msg A descriptive message about the error.
+	Msg string `json:"msg"`
+
+	// Type The identifier for the type of validation error.
+	Type string `json:"type"`
 }
 
 // ValidationDetailLoc0 defines model for ValidationDetail.Loc.0.
@@ -1170,48 +1411,48 @@ type ValidationDetail_Loc_Item struct {
 	union json.RawMessage
 }
 
-// Volume defines model for Volume.
+// Volume Information about the volume configuration.
 type Volume struct {
-	// Device Device name for the volume
+	// Device The device name for the volume.
 	Device string `json:"device"`
 
-	// Dir Mount point directory path for the volume
+	// Dir The mount point directory path for the volume.
 	Dir string `json:"dir"`
 
-	// Size Size of the volume
+	// Size The size of the volume.
 	Size int `json:"size"`
 
-	// Type Type of the volume (gp2, io1, standard)
+	// Type The type of the volume (`gp2`, `io1`, `standard`).
 	Type VolumeType `json:"type"`
 }
 
-// VolumeType Type of the volume (gp2, io1, standard)
+// VolumeType The type of the volume (`gp2`, `io1`, `standard`).
 type VolumeType string
 
 // ClustersClusterSchemaRPCResponse defines model for clusters__cluster_schema__RPCResponse.
 type ClustersClusterSchemaRPCResponse struct {
-	// Data Kubeconfig data for the cluster
+	// Data The kubeconfig data for the cluster.
 	Data KubeconfigData `json:"data"`
 
-	// RequestId Unique identifier for the API request
+	// RequestId The ID of the API request.
 	RequestId string `json:"request_id"`
 }
 
-// NetpeeringsNetpeeringSchemaMetadata defines model for netpeerings__netpeering_schema__Metadata.
+// NetpeeringsNetpeeringSchemaMetadata Information about the Net peering's metadata.
 type NetpeeringsNetpeeringSchemaMetadata struct {
-	// Name Unique name identifier for the netpeering
+	// Name An ID for the Net peering.
 	Name string `json:"name"`
 }
 
-// NodepoolsNodepoolSchemaMetadata defines model for nodepools__nodepool_schema__Metadata.
+// NodepoolsNodepoolSchemaMetadata Information about the node pool's metadata.
 type NodepoolsNodepoolSchemaMetadata struct {
-	// Name Unique name identifier for the nodepool
+	// Name An ID for the node pool.
 	Name string `json:"name"`
 }
 
 // ProjectsProjectSchemaQuotasResponse defines model for projects__project_schema__QuotasResponse.
 type ProjectsProjectSchemaQuotasResponse struct {
-	// Project Quota details associated with the project
+	// Project The quota details associated with the project.
 	Project ProjectsProjectSchemaRPCResponse `json:"Project"`
 
 	// ResponseContext Information about the context of the response.
@@ -1220,15 +1461,16 @@ type ProjectsProjectSchemaQuotasResponse struct {
 
 // ProjectsProjectSchemaRPCResponse defines model for projects__project_schema__RPCResponse.
 type ProjectsProjectSchemaRPCResponse struct {
-	// Data Quota information related to the request
+	// Data The quota information related to the request.
 	Data QuotasData `json:"data"`
 
-	// RequestId Unique identifier for the API request
+	// RequestId The ID of the API request.
 	RequestId string `json:"request_id"`
 }
 
 // QuotasQuotaSchemaQuotasResponse defines model for quotas__quota_schema__QuotasResponse.
 type QuotasQuotaSchemaQuotasResponse struct {
+	// Quotas Information about your quotas.
 	Quotas OKSQuotas `json:"Quotas"`
 
 	// ResponseContext Information about the context of the response.
@@ -1237,51 +1479,127 @@ type QuotasQuotaSchemaQuotasResponse struct {
 
 // ListClustersByProjectIDParams defines parameters for ListClustersByProjectID.
 type ListClustersByProjectIDParams struct {
-	ProjectId *string        `form:"project_id,omitempty" json:"project_id,omitempty"`
-	Name      *string        `form:"name,omitempty" json:"name,omitempty"`
-	Status    *ClusterStatus `form:"status,omitempty" json:"status,omitempty"`
-	Version   *string        `form:"version,omitempty" json:"version,omitempty"`
-	Deleted   *bool          `form:"deleted,omitempty" json:"deleted,omitempty"`
-	Cursor    *string        `form:"cursor,omitempty" json:"cursor,omitempty"`
-	Page      *int           `form:"page,omitempty" json:"page,omitempty"`
-	Limit     *int           `form:"limit,omitempty" json:"limit,omitempty"`
+	// ProjectId The ID of the project.
+	ProjectId *string `form:"project_id,omitempty" json:"project_id,omitempty"`
+
+	// Name The name of the clusters.
+	Name *string `form:"name,omitempty" json:"name,omitempty"`
+
+	// Status The status of the clusters.
+	Status *ClusterStatus `form:"status,omitempty" json:"status,omitempty"`
+
+	// Version The version of the clusters.
+	Version *string `form:"version,omitempty" json:"version,omitempty"`
+
+	// Deleted If `true`, returns deleted clusters.
+	Deleted *bool `form:"deleted,omitempty" json:"deleted,omitempty"`
+
+	// Cursor The token to indicate where the next set of results should start.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Page The page number of results to retrieve.
+	Page *int `form:"page,omitempty" json:"page,omitempty"`
+
+	// Limit The maximum number of results to return in the response.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
 // ListAllClustersParams defines parameters for ListAllClusters.
 type ListAllClustersParams struct {
-	Name    *string `form:"name,omitempty" json:"name,omitempty"`
-	Status  *string `form:"status,omitempty" json:"status,omitempty"`
+	// Name The name of the clusters.
+	Name *string `form:"name,omitempty" json:"name,omitempty"`
+
+	// Status The status of the clusters.
+	Status *string `form:"status,omitempty" json:"status,omitempty"`
+
+	// Version The version of the clusters.
 	Version *string `form:"version,omitempty" json:"version,omitempty"`
-	Deleted *bool   `form:"deleted,omitempty" json:"deleted,omitempty"`
-	Cursor  *string `form:"cursor,omitempty" json:"cursor,omitempty"`
-	Page    *int    `form:"page,omitempty" json:"page,omitempty"`
-	Limit   *int    `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Deleted If `true`, returns deleted clusters.
+	Deleted *bool `form:"deleted,omitempty" json:"deleted,omitempty"`
+
+	// Cursor The token to indicate where the next set of results should start in cursor-based pagination.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Page The page number of results to retrieve.
+	Page *int `form:"page,omitempty" json:"page,omitempty"`
+
+	// Limit The maximum number of results to return in the response.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// GetAdmissionPluginsParams defines parameters for GetAdmissionPlugins.
+type GetAdmissionPluginsParams struct {
+	// Version The Kubernetes version to filter admission plugins (e.g. 1.30).
+	Version string `form:"version" json:"version"`
 }
 
 // GetKubeconfigParams defines parameters for GetKubeconfig.
 type GetKubeconfigParams struct {
-	User  *string `form:"user,omitempty" json:"user,omitempty"`
+	// User The user of the kubeconfig file.
+	User *string `form:"user,omitempty" json:"user,omitempty"`
+
+	// Group The group of the kubeconfig file.
 	Group *string `form:"group,omitempty" json:"group,omitempty"`
-	Ttl   *string `form:"ttl,omitempty" json:"ttl,omitempty"`
+
+	// Ttl The time to live (TTL) of the kubeconfig file.
+	Ttl *string `form:"ttl,omitempty" json:"ttl,omitempty"`
 }
 
 // GetKubeconfigWithPubkeyNACLParams defines parameters for GetKubeconfigWithPubkeyNACL.
 type GetKubeconfigWithPubkeyNACLParams struct {
-	User         *string `form:"user,omitempty" json:"user,omitempty"`
-	Group        *string `form:"group,omitempty" json:"group,omitempty"`
-	Ttl          *string `form:"ttl,omitempty" json:"ttl,omitempty"`
+	// User The user of the kubeconfig file.
+	User *string `form:"user,omitempty" json:"user,omitempty"`
+
+	// Group The group of the kubeconfig file.
+	Group *string `form:"group,omitempty" json:"group,omitempty"`
+
+	// Ttl The time to live (TTL) of the kubeconfig file.
+	Ttl *string `form:"ttl,omitempty" json:"ttl,omitempty"`
+
+	// XEncryptNacl The header to encrypt the kubeconfig file.
 	XEncryptNacl *string `json:"x-encrypt-nacl,omitempty"`
 }
 
 // ListProjectsParams defines parameters for ListProjects.
 type ListProjectsParams struct {
-	Name    *string        `form:"name,omitempty" json:"name,omitempty"`
-	Status  *ProjectStatus `form:"status,omitempty" json:"status,omitempty"`
-	Cidr    *string        `form:"cidr,omitempty" json:"cidr,omitempty"`
-	Deleted *bool          `form:"deleted,omitempty" json:"deleted,omitempty"`
-	Cursor  *string        `form:"cursor,omitempty" json:"cursor,omitempty"`
-	Page    *int           `form:"page,omitempty" json:"page,omitempty"`
-	Limit   *int           `form:"limit,omitempty" json:"limit,omitempty"`
+	// Name The name of the projects.
+	Name *string `form:"name,omitempty" json:"name,omitempty"`
+
+	// Status The status of the projects (`pending` | `ready` | `updating` | `failed` | `deleting`).
+	Status *ProjectStatus `form:"status,omitempty" json:"status,omitempty"`
+
+	// Cidr The IP ranges for the projects, IN CIDR notation (for example, `192.0.2.0/16`).
+	Cidr *string `form:"cidr,omitempty" json:"cidr,omitempty"`
+
+	// Deleted If `true`, returns deleted projects.
+	Deleted *bool `form:"deleted,omitempty" json:"deleted,omitempty"`
+
+	// Cursor The token to indicate where the next set of results should start.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Page The page number of results to retrieve.
+	Page *int `form:"page,omitempty" json:"page,omitempty"`
+
+	// Limit The maximum number of results to return in the response.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// CreateEimUserParams defines parameters for CreateEimUser.
+type CreateEimUserParams struct {
+	// User The name of the EIM user.
+	User string `form:"user" json:"user"`
+
+	// Ttl The TTL (time-to-live) for the kubeconfig certificate.
+	Ttl *string `form:"ttl,omitempty" json:"ttl,omitempty"`
+
+	// XEncryptNacl The header to encrypt the kubeconfig file.
+	XEncryptNacl *string `json:"x-encrypt-nacl,omitempty"`
+}
+
+// CreateEimUser200JSONResponseBody defines parameters for CreateEimUser.
+type CreateEimUser200JSONResponseBody struct {
+	union json.RawMessage
 }
 
 // CreateClusterJSONRequestBody defines body for CreateCluster for application/json ContentType.
@@ -1358,6 +1676,120 @@ func (t *ErrorItem_Details) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsOpenIdConnectConfigRequiredClaim0 returns the union data inside the OpenIdConnectConfig_RequiredClaim_AdditionalProperties as a OpenIdConnectConfigRequiredClaim0
+func (t OpenIdConnectConfig_RequiredClaim_AdditionalProperties) AsOpenIdConnectConfigRequiredClaim0() (OpenIdConnectConfigRequiredClaim0, error) {
+	var body OpenIdConnectConfigRequiredClaim0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromOpenIdConnectConfigRequiredClaim0 overwrites any union data inside the OpenIdConnectConfig_RequiredClaim_AdditionalProperties as the provided OpenIdConnectConfigRequiredClaim0
+func (t *OpenIdConnectConfig_RequiredClaim_AdditionalProperties) FromOpenIdConnectConfigRequiredClaim0(v OpenIdConnectConfigRequiredClaim0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeOpenIdConnectConfigRequiredClaim0 performs a merge with any union data inside the OpenIdConnectConfig_RequiredClaim_AdditionalProperties, using the provided OpenIdConnectConfigRequiredClaim0
+func (t *OpenIdConnectConfig_RequiredClaim_AdditionalProperties) MergeOpenIdConnectConfigRequiredClaim0(v OpenIdConnectConfigRequiredClaim0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsOpenIdConnectConfigRequiredClaim1 returns the union data inside the OpenIdConnectConfig_RequiredClaim_AdditionalProperties as a OpenIdConnectConfigRequiredClaim1
+func (t OpenIdConnectConfig_RequiredClaim_AdditionalProperties) AsOpenIdConnectConfigRequiredClaim1() (OpenIdConnectConfigRequiredClaim1, error) {
+	var body OpenIdConnectConfigRequiredClaim1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromOpenIdConnectConfigRequiredClaim1 overwrites any union data inside the OpenIdConnectConfig_RequiredClaim_AdditionalProperties as the provided OpenIdConnectConfigRequiredClaim1
+func (t *OpenIdConnectConfig_RequiredClaim_AdditionalProperties) FromOpenIdConnectConfigRequiredClaim1(v OpenIdConnectConfigRequiredClaim1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeOpenIdConnectConfigRequiredClaim1 performs a merge with any union data inside the OpenIdConnectConfig_RequiredClaim_AdditionalProperties, using the provided OpenIdConnectConfigRequiredClaim1
+func (t *OpenIdConnectConfig_RequiredClaim_AdditionalProperties) MergeOpenIdConnectConfigRequiredClaim1(v OpenIdConnectConfigRequiredClaim1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsOpenIdConnectConfigRequiredClaim2 returns the union data inside the OpenIdConnectConfig_RequiredClaim_AdditionalProperties as a OpenIdConnectConfigRequiredClaim2
+func (t OpenIdConnectConfig_RequiredClaim_AdditionalProperties) AsOpenIdConnectConfigRequiredClaim2() (OpenIdConnectConfigRequiredClaim2, error) {
+	var body OpenIdConnectConfigRequiredClaim2
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromOpenIdConnectConfigRequiredClaim2 overwrites any union data inside the OpenIdConnectConfig_RequiredClaim_AdditionalProperties as the provided OpenIdConnectConfigRequiredClaim2
+func (t *OpenIdConnectConfig_RequiredClaim_AdditionalProperties) FromOpenIdConnectConfigRequiredClaim2(v OpenIdConnectConfigRequiredClaim2) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeOpenIdConnectConfigRequiredClaim2 performs a merge with any union data inside the OpenIdConnectConfig_RequiredClaim_AdditionalProperties, using the provided OpenIdConnectConfigRequiredClaim2
+func (t *OpenIdConnectConfig_RequiredClaim_AdditionalProperties) MergeOpenIdConnectConfigRequiredClaim2(v OpenIdConnectConfigRequiredClaim2) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsOpenIdConnectConfigRequiredClaim3 returns the union data inside the OpenIdConnectConfig_RequiredClaim_AdditionalProperties as a OpenIdConnectConfigRequiredClaim3
+func (t OpenIdConnectConfig_RequiredClaim_AdditionalProperties) AsOpenIdConnectConfigRequiredClaim3() (OpenIdConnectConfigRequiredClaim3, error) {
+	var body OpenIdConnectConfigRequiredClaim3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromOpenIdConnectConfigRequiredClaim3 overwrites any union data inside the OpenIdConnectConfig_RequiredClaim_AdditionalProperties as the provided OpenIdConnectConfigRequiredClaim3
+func (t *OpenIdConnectConfig_RequiredClaim_AdditionalProperties) FromOpenIdConnectConfigRequiredClaim3(v OpenIdConnectConfigRequiredClaim3) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeOpenIdConnectConfigRequiredClaim3 performs a merge with any union data inside the OpenIdConnectConfig_RequiredClaim_AdditionalProperties, using the provided OpenIdConnectConfigRequiredClaim3
+func (t *OpenIdConnectConfig_RequiredClaim_AdditionalProperties) MergeOpenIdConnectConfigRequiredClaim3(v OpenIdConnectConfigRequiredClaim3) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t OpenIdConnectConfig_RequiredClaim_AdditionalProperties) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *OpenIdConnectConfig_RequiredClaim_AdditionalProperties) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsValidationDetailLoc0 returns the union data inside the ValidationDetail_Loc_Item as a ValidationDetailLoc0
 func (t ValidationDetail_Loc_Item) AsValidationDetailLoc0() (ValidationDetailLoc0, error) {
 	var body ValidationDetailLoc0
@@ -1420,6 +1852,68 @@ func (t *ValidationDetail_Loc_Item) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsEimUserResponse returns the union data inside the CreateEimUser200JSONResponseBody as a EimUserResponse
+func (t CreateEimUser200JSONResponseBody) AsEimUserResponse() (EimUserResponse, error) {
+	var body EimUserResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEimUserResponse overwrites any union data inside the CreateEimUser200JSONResponseBody as the provided EimUserResponse
+func (t *CreateEimUser200JSONResponseBody) FromEimUserResponse(v EimUserResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEimUserResponse performs a merge with any union data inside the CreateEimUser200JSONResponseBody, using the provided EimUserResponse
+func (t *CreateEimUser200JSONResponseBody) MergeEimUserResponse(v EimUserResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEnryptedResponse returns the union data inside the CreateEimUser200JSONResponseBody as a EnryptedResponse
+func (t CreateEimUser200JSONResponseBody) AsEnryptedResponse() (EnryptedResponse, error) {
+	var body EnryptedResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEnryptedResponse overwrites any union data inside the CreateEimUser200JSONResponseBody as the provided EnryptedResponse
+func (t *CreateEimUser200JSONResponseBody) FromEnryptedResponse(v EnryptedResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEnryptedResponse performs a merge with any union data inside the CreateEimUser200JSONResponseBody, using the provided EnryptedResponse
+func (t *CreateEimUser200JSONResponseBody) MergeEnryptedResponse(v EnryptedResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CreateEimUser200JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CreateEimUser200JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // ClientRaw which conforms to the OpenAPI3 specification for this service.
 type ClientRaw struct {
 	// The endpoint of the server conforming to this interface, with scheme,
@@ -1445,6 +1939,9 @@ type clientInterfaceRaw interface {
 
 	// ListAllClustersRaw request
 	ListAllClustersRaw(ctx context.Context, params *ListAllClustersParams, reqEditors ...middleware.MiddlewareChainOption) (*http.Response, error)
+
+	// GetAdmissionPluginsRaw request
+	GetAdmissionPluginsRaw(ctx context.Context, params *GetAdmissionPluginsParams, reqEditors ...middleware.MiddlewareChainOption) (*http.Response, error)
 
 	// GetControlPlanePlansRaw request
 	GetControlPlanePlansRaw(ctx context.Context, reqEditors ...middleware.MiddlewareChainOption) (*http.Response, error)
@@ -1493,6 +1990,18 @@ type clientInterfaceRaw interface {
 	UpdateProjectWithBodyRaw(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...middleware.MiddlewareChainOption) (*http.Response, error)
 
 	UpdateProjectRaw(ctx context.Context, projectId string, body UpdateProjectJSONRequestBody, reqEditors ...middleware.MiddlewareChainOption) (*http.Response, error)
+
+	// GetEimUsersRaw request
+	GetEimUsersRaw(ctx context.Context, projectId string, reqEditors ...middleware.MiddlewareChainOption) (*http.Response, error)
+
+	// CreateEimUserRaw request
+	CreateEimUserRaw(ctx context.Context, projectId string, params *CreateEimUserParams, reqEditors ...middleware.MiddlewareChainOption) (*http.Response, error)
+
+	// GetEimUserTypesRaw request
+	GetEimUserTypesRaw(ctx context.Context, projectId string, reqEditors ...middleware.MiddlewareChainOption) (*http.Response, error)
+
+	// DeleteEimUserRaw request
+	DeleteEimUserRaw(ctx context.Context, projectId string, user string, reqEditors ...middleware.MiddlewareChainOption) (*http.Response, error)
 
 	// GetProjectNetsRaw request
 	GetProjectNetsRaw(ctx context.Context, projectId string, reqEditors ...middleware.MiddlewareChainOption) (*http.Response, error)
@@ -1575,6 +2084,21 @@ func (c *ClientRaw) CreateClusterRaw(ctx context.Context, body CreateClusterJSON
 
 func (c *ClientRaw) ListAllClustersRaw(ctx context.Context, params *ListAllClustersParams, reqEditors ...middleware.MiddlewareChainOption) (*http.Response, error) {
 	req, err := NewListAllClustersRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+
+	client, err := c.Client.WithOptions(reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+
+	return client.RoundTrip(req)
+}
+
+func (c *ClientRaw) GetAdmissionPluginsRaw(ctx context.Context, params *GetAdmissionPluginsParams, reqEditors ...middleware.MiddlewareChainOption) (*http.Response, error) {
+	req, err := NewGetAdmissionPluginsRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -1830,6 +2354,66 @@ func (c *ClientRaw) UpdateProjectWithBodyRaw(ctx context.Context, projectId stri
 
 func (c *ClientRaw) UpdateProjectRaw(ctx context.Context, projectId string, body UpdateProjectJSONRequestBody, reqEditors ...middleware.MiddlewareChainOption) (*http.Response, error) {
 	req, err := NewUpdateProjectRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+
+	client, err := c.Client.WithOptions(reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+
+	return client.RoundTrip(req)
+}
+
+func (c *ClientRaw) GetEimUsersRaw(ctx context.Context, projectId string, reqEditors ...middleware.MiddlewareChainOption) (*http.Response, error) {
+	req, err := NewGetEimUsersRequest(c.Server, projectId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+
+	client, err := c.Client.WithOptions(reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+
+	return client.RoundTrip(req)
+}
+
+func (c *ClientRaw) CreateEimUserRaw(ctx context.Context, projectId string, params *CreateEimUserParams, reqEditors ...middleware.MiddlewareChainOption) (*http.Response, error) {
+	req, err := NewCreateEimUserRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+
+	client, err := c.Client.WithOptions(reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+
+	return client.RoundTrip(req)
+}
+
+func (c *ClientRaw) GetEimUserTypesRaw(ctx context.Context, projectId string, reqEditors ...middleware.MiddlewareChainOption) (*http.Response, error) {
+	req, err := NewGetEimUserTypesRequest(c.Server, projectId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+
+	client, err := c.Client.WithOptions(reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+
+	return client.RoundTrip(req)
+}
+
+func (c *ClientRaw) DeleteEimUserRaw(ctx context.Context, projectId string, user string, reqEditors ...middleware.MiddlewareChainOption) (*http.Response, error) {
+	req, err := NewDeleteEimUserRequest(c.Server, projectId, user)
 	if err != nil {
 		return nil, err
 	}
@@ -2326,6 +2910,51 @@ func NewListAllClustersRequest(server string, params *ListAllClustersParams) (*h
 				}
 			}
 
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAdmissionPluginsRequest generates requests for GetAdmissionPlugins
+func NewGetAdmissionPluginsRequest(server string, params *GetAdmissionPluginsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/clusters/limits/admission_plugins")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if queryFrag, err := runtime.StyleParamWithLocation("form", true, "version", runtime.ParamLocationQuery, params.Version); err != nil {
+			return nil, err
+		} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+			return nil, err
+		} else {
+			for k, v := range parsed {
+				for _, v2 := range v {
+					queryValues.Add(k, v2)
+				}
+			}
 		}
 
 		queryURL.RawQuery = queryValues.Encode()
@@ -3060,6 +3689,198 @@ func NewUpdateProjectRequestWithBody(server string, projectId string, contentTyp
 	return req, nil
 }
 
+// NewGetEimUsersRequest generates requests for GetEimUsers
+func NewGetEimUsersRequest(server string, projectId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "project_id", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/projects/%s/eim_users", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateEimUserRequest generates requests for CreateEimUser
+func NewCreateEimUserRequest(server string, projectId string, params *CreateEimUserParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "project_id", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/projects/%s/eim_users", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if queryFrag, err := runtime.StyleParamWithLocation("form", true, "user", runtime.ParamLocationQuery, params.User); err != nil {
+			return nil, err
+		} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+			return nil, err
+		} else {
+			for k, v := range parsed {
+				for _, v2 := range v {
+					queryValues.Add(k, v2)
+				}
+			}
+		}
+
+		if params.Ttl != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "ttl", runtime.ParamLocationQuery, *params.Ttl); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XEncryptNacl != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "x-encrypt-nacl", runtime.ParamLocationHeader, *params.XEncryptNacl)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-encrypt-nacl", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewGetEimUserTypesRequest generates requests for GetEimUserTypes
+func NewGetEimUserTypesRequest(server string, projectId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "project_id", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/projects/%s/eim_users/types", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDeleteEimUserRequest generates requests for DeleteEimUser
+func NewDeleteEimUserRequest(server string, projectId string, user string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "project_id", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "user", runtime.ParamLocationPath, user)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/projects/%s/eim_users/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetProjectNetsRequest generates requests for GetProjectNets
 func NewGetProjectNetsRequest(server string, projectId string) (*http.Request, error) {
 	var err error
@@ -3395,6 +4216,9 @@ type ClientInterface interface {
 	// ListAllClusters request
 	ListAllClusters(ctx context.Context, params *ListAllClustersParams, reqEditors ...middleware.MiddlewareChainOption) (*ClusterResponseList, error)
 
+	// GetAdmissionPlugins request
+	GetAdmissionPlugins(ctx context.Context, params *GetAdmissionPluginsParams, reqEditors ...middleware.MiddlewareChainOption) (*AdmissionPluginsResponse, error)
+
 	// GetControlPlanePlans request
 	GetControlPlanePlans(ctx context.Context, reqEditors ...middleware.MiddlewareChainOption) (*ControlPlanesResponse, error)
 
@@ -3442,6 +4266,18 @@ type ClientInterface interface {
 	UpdateProjectWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...middleware.MiddlewareChainOption) (*ProjectResponse, error)
 
 	UpdateProject(ctx context.Context, projectId string, body UpdateProjectJSONRequestBody, reqEditors ...middleware.MiddlewareChainOption) (*ProjectResponse, error)
+
+	// GetEimUsers request
+	GetEimUsers(ctx context.Context, projectId string, reqEditors ...middleware.MiddlewareChainOption) (*EimUsersResponse, error)
+
+	// CreateEimUser request
+	CreateEimUser(ctx context.Context, projectId string, params *CreateEimUserParams, reqEditors ...middleware.MiddlewareChainOption) (*CreateEimUser200JSONResponseBody, error)
+
+	// GetEimUserTypes request
+	GetEimUserTypes(ctx context.Context, projectId string, reqEditors ...middleware.MiddlewareChainOption) (*EimUserTypesResponse, error)
+
+	// DeleteEimUser request
+	DeleteEimUser(ctx context.Context, projectId string, user string, reqEditors ...middleware.MiddlewareChainOption) (*DetailsResponse, error)
 
 	// GetProjectNets request
 	GetProjectNets(ctx context.Context, projectId string, reqEditors ...middleware.MiddlewareChainOption) (*NetsResponse, error)
@@ -3659,6 +4495,46 @@ func (r ListAllClustersResponse) genError() error {
 
 	if r.JSON500 != nil {
 		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON500)
+	}
+
+	return fmt.Errorf("unexpected response status %s: %s", r.Status(), string(r.Body))
+}
+
+type GetAdmissionPluginsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AdmissionPluginsResponse
+	JSON422      *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAdmissionPluginsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAdmissionPluginsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+func (r GetAdmissionPluginsResponse) Expect() (*AdmissionPluginsResponse, error) {
+	if r.JSON200 != nil {
+		return r.JSON200, nil
+	}
+
+	return nil, r.genError()
+}
+
+func (r GetAdmissionPluginsResponse) genError() error {
+
+	if r.JSON422 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON422)
 	}
 
 	return fmt.Errorf("unexpected response status %s: %s", r.Status(), string(r.Body))
@@ -4479,6 +5355,276 @@ func (r UpdateProjectResponse) genError() error {
 	return fmt.Errorf("unexpected response status %s: %s", r.Status(), string(r.Body))
 }
 
+type GetEimUsersResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *EimUsersResponse
+	JSON400      *ErrorResponse
+	JSON404      *ErrorResponse
+	JSON408      *ErrorResponse
+	JSON422      *ErrorResponse
+	JSON500      *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r GetEimUsersResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetEimUsersResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+func (r GetEimUsersResponse) Expect() (*EimUsersResponse, error) {
+	if r.JSON200 != nil {
+		return r.JSON200, nil
+	}
+
+	return nil, r.genError()
+}
+
+func (r GetEimUsersResponse) genError() error {
+
+	if r.JSON400 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON400)
+	}
+
+	if r.JSON404 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON404)
+	}
+
+	if r.JSON408 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON408)
+	}
+
+	if r.JSON422 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON422)
+	}
+
+	if r.JSON500 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON500)
+	}
+
+	return fmt.Errorf("unexpected response status %s: %s", r.Status(), string(r.Body))
+}
+
+type CreateEimUserResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CreateEimUser200JSONResponseBody
+	JSON400      *ErrorResponse
+	JSON404      *ErrorResponse
+	JSON408      *ErrorResponse
+	JSON409      *ErrorResponse
+	JSON422      *ErrorResponse
+	JSON423      *ErrorResponse
+	JSON500      *ErrorResponse
+	JSON503      *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateEimUserResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateEimUserResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+func (r CreateEimUserResponse) Expect() (*CreateEimUser200JSONResponseBody, error) {
+	if r.JSON200 != nil {
+		return r.JSON200, nil
+	}
+
+	return nil, r.genError()
+}
+
+func (r CreateEimUserResponse) genError() error {
+
+	if r.JSON400 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON400)
+	}
+
+	if r.JSON404 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON404)
+	}
+
+	if r.JSON408 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON408)
+	}
+
+	if r.JSON409 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON409)
+	}
+
+	if r.JSON422 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON422)
+	}
+
+	if r.JSON423 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON423)
+	}
+
+	if r.JSON500 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON500)
+	}
+
+	if r.JSON503 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON503)
+	}
+
+	return fmt.Errorf("unexpected response status %s: %s", r.Status(), string(r.Body))
+}
+
+type GetEimUserTypesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *EimUserTypesResponse
+	JSON400      *ErrorResponse
+	JSON404      *ErrorResponse
+	JSON408      *ErrorResponse
+	JSON422      *ErrorResponse
+	JSON500      *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r GetEimUserTypesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetEimUserTypesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+func (r GetEimUserTypesResponse) Expect() (*EimUserTypesResponse, error) {
+	if r.JSON200 != nil {
+		return r.JSON200, nil
+	}
+
+	return nil, r.genError()
+}
+
+func (r GetEimUserTypesResponse) genError() error {
+
+	if r.JSON400 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON400)
+	}
+
+	if r.JSON404 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON404)
+	}
+
+	if r.JSON408 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON408)
+	}
+
+	if r.JSON422 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON422)
+	}
+
+	if r.JSON500 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON500)
+	}
+
+	return fmt.Errorf("unexpected response status %s: %s", r.Status(), string(r.Body))
+}
+
+type DeleteEimUserResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *DetailsResponse
+	JSON400      *ErrorResponse
+	JSON404      *ErrorResponse
+	JSON408      *ErrorResponse
+	JSON409      *ErrorResponse
+	JSON422      *ErrorResponse
+	JSON423      *ErrorResponse
+	JSON500      *ErrorResponse
+	JSON503      *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteEimUserResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteEimUserResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+func (r DeleteEimUserResponse) Expect() (*DetailsResponse, error) {
+	if r.JSON200 != nil {
+		return r.JSON200, nil
+	}
+
+	return nil, r.genError()
+}
+
+func (r DeleteEimUserResponse) genError() error {
+
+	if r.JSON400 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON400)
+	}
+
+	if r.JSON404 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON404)
+	}
+
+	if r.JSON408 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON408)
+	}
+
+	if r.JSON409 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON409)
+	}
+
+	if r.JSON422 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON422)
+	}
+
+	if r.JSON423 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON423)
+	}
+
+	if r.JSON500 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON500)
+	}
+
+	if r.JSON503 != nil {
+		return fmt.Errorf("HTTP %d: %w", r.StatusCode(), r.JSON503)
+	}
+
+	return fmt.Errorf("unexpected response status %s: %s", r.Status(), string(r.Body))
+}
+
 type GetProjectNetsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -4944,7 +6090,7 @@ func (r GetProjectTemplateResponse) genError() error {
 	return fmt.Errorf("unexpected response status %s: %s", r.Status(), string(r.Body))
 }
 
-// ListClustersByProjectID Retrieves a list of clusters assosiated to project ID. You can optionally filter clusters by name, status, version, or deletion status. Returns a list of matching clusters
+// ListClustersByProjectID Lists one or more clusters associated with a project. The response can be filtered using the parameters.
 //
 //sdk:group Clusters
 func (c *Client) ListClustersByProjectID(ctx context.Context, params *ListClustersByProjectIDParams, reqEditors ...middleware.MiddlewareChainOption) (*ClusterResponseList, error) {
@@ -4982,7 +6128,7 @@ func (c *Client) CreateClusterWithBody(ctx context.Context, contentType string, 
 	return resp, err
 }
 
-// CreateCluster Creates a new cluster with the provided configuration. The request must include the cluster details in the request body. all clusters are associated to a project
+// CreateCluster Creates a cluster with the provided configuration.
 //
 //sdk:group Clusters
 func (c *Client) CreateCluster(ctx context.Context, body CreateClusterJSONRequestBody, reqEditors ...middleware.MiddlewareChainOption) (*ClusterResponse, error) {
@@ -5004,7 +6150,7 @@ func (c *Client) CreateCluster(ctx context.Context, body CreateClusterJSONReques
 	return resp, err
 }
 
-// ListAllClusters Retrieves a list of all clusters, with optional filters for name, status, version, and deletion status. Returns a list of matching clusters
+// ListAllClusters Lists one or more of your clusters. The response can be filtered using the parameters.
 //
 //sdk:group Clusters
 func (c *Client) ListAllClusters(ctx context.Context, params *ListAllClustersParams, reqEditors ...middleware.MiddlewareChainOption) (*ClusterResponseList, error) {
@@ -5024,7 +6170,27 @@ func (c *Client) ListAllClusters(ctx context.Context, params *ListAllClustersPar
 	return resp, err
 }
 
-// GetControlPlanePlans Retrieves the available control plane plans for cluster deployment. Returns a list of supported control plane plans for cluster creation or upgrades.
+// GetAdmissionPlugins Gets the list of admission plugins available for cluster configuration.
+//
+//sdk:group Clusters
+func (c *Client) GetAdmissionPlugins(ctx context.Context, params *GetAdmissionPluginsParams, reqEditors ...middleware.MiddlewareChainOption) (*AdmissionPluginsResponse, error) {
+	rsp, err := c.GetAdmissionPluginsRaw(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	obj, err := ParseGetAdmissionPluginsResponse(rsp)
+	if err != nil {
+		return nil, err
+	}
+
+	resp, err := obj.Expect()
+	if resp != nil {
+		c.LogResponse(ctx, resp)
+	}
+	return resp, err
+}
+
+// GetControlPlanePlans Gets the control plane types that you can use to create your clusters.
 //
 //sdk:group Clusters
 func (c *Client) GetControlPlanePlans(ctx context.Context, reqEditors ...middleware.MiddlewareChainOption) (*ControlPlanesResponse, error) {
@@ -5044,7 +6210,7 @@ func (c *Client) GetControlPlanePlans(ctx context.Context, reqEditors ...middlew
 	return resp, err
 }
 
-// GetCPSubregions Retrieves the available subregions for cluster deployment. Returns a list of supported subregions for cluster creation.
+// GetCPSubregions Gets the Subregions where you can deploy control planes for your clusters.
 //
 //sdk:group Clusters
 func (c *Client) GetCPSubregions(ctx context.Context, reqEditors ...middleware.MiddlewareChainOption) (*CPSubregionsResponse, error) {
@@ -5064,7 +6230,7 @@ func (c *Client) GetCPSubregions(ctx context.Context, reqEditors ...middleware.M
 	return resp, err
 }
 
-// GetKubernetesVersions Retrieves the available Kubernetes versions for cluster creation or upgrades. Returns a list of supported Kubernetes versions.
+// GetKubernetesVersions Gets the available Kubernetes versions for cluster creation or upgrades.
 //
 //sdk:group Clusters
 func (c *Client) GetKubernetesVersions(ctx context.Context, reqEditors ...middleware.MiddlewareChainOption) (*KubernetesVersionsResponse, error) {
@@ -5084,7 +6250,7 @@ func (c *Client) GetKubernetesVersions(ctx context.Context, reqEditors ...middle
 	return resp, err
 }
 
-// DeleteCluster Deletes a specific cluster by its ID. Returns confirmation of the deletion.
+// DeleteCluster Deletes a specific cluster.
 //
 //sdk:group Clusters
 func (c *Client) DeleteCluster(ctx context.Context, clusterId string, reqEditors ...middleware.MiddlewareChainOption) (*DetailResponse, error) {
@@ -5104,7 +6270,7 @@ func (c *Client) DeleteCluster(ctx context.Context, clusterId string, reqEditors
 	return resp, err
 }
 
-// GetCluster Retrieves detailed information about a specific cluster by its ID. Returns the cluster details if found.
+// GetCluster Gets information about a specific cluster.
 //
 //sdk:group Clusters
 func (c *Client) GetCluster(ctx context.Context, clusterId string, reqEditors ...middleware.MiddlewareChainOption) (*ClusterResponse, error) {
@@ -5142,7 +6308,7 @@ func (c *Client) UpdateClusterWithBody(ctx context.Context, clusterId string, co
 	return resp, err
 }
 
-// UpdateCluster Updates the configuration of an existing cluster by its ID. The request must include the updated cluster details in the request body. Returns the updated cluster information
+// UpdateCluster Updates the configuration of an existing cluster.
 //
 //sdk:group Clusters
 func (c *Client) UpdateCluster(ctx context.Context, clusterId string, body UpdateClusterJSONRequestBody, reqEditors ...middleware.MiddlewareChainOption) (*ClusterResponse, error) {
@@ -5164,7 +6330,7 @@ func (c *Client) UpdateCluster(ctx context.Context, clusterId string, body Updat
 	return resp, err
 }
 
-// GetKubeconfig Retrieves the kubeconfig for a specific cluster by its ID. Optionally, you can specify a user, group, and TTL (time-to-live) for the kubeconfig. Returns the kubeconfig details as a dictionary.
+// GetKubeconfig Gets the kubeconfig file for a specific cluster. You can specify query parameters for the kubeconfig file.
 //
 //sdk:group Clusters
 func (c *Client) GetKubeconfig(ctx context.Context, clusterId string, params *GetKubeconfigParams, reqEditors ...middleware.MiddlewareChainOption) (*KubeconfigResponse, error) {
@@ -5184,7 +6350,7 @@ func (c *Client) GetKubeconfig(ctx context.Context, clusterId string, params *Ge
 	return resp, err
 }
 
-// GetKubeconfigWithPubkeyNACL Retrieves the kubeconfig for a specific cluster by its ID with optional NaCl public key encryption. Optionally, you can specify a user, group, and TTL (time-to-live) for the kubeconfig. If the x_encrypt_nacl header is provided, the kubeconfig will be encrypted using the given NaCl public key. Returns the kubeconfig details as a dictionary.
+// GetKubeconfigWithPubkeyNACL Gets the kubeconfig file for a specific cluster, optionally encrypted with a NaCl public key. For more information, see the [NaCl website](https://nacl.cr.yp.to/). You can specify query parameters for the kubeconfig file.
 //
 //sdk:group Clusters
 func (c *Client) GetKubeconfigWithPubkeyNACL(ctx context.Context, clusterId string, params *GetKubeconfigWithPubkeyNACLParams, reqEditors ...middleware.MiddlewareChainOption) (*KubeconfigResponse, error) {
@@ -5204,7 +6370,7 @@ func (c *Client) GetKubeconfigWithPubkeyNACL(ctx context.Context, clusterId stri
 	return resp, err
 }
 
-// UpgradeCluster Upgrades a specific cluster by its ID to the latest available version. Returns the updated cluster details after the upgrade process is completed.
+// UpgradeCluster Upgrades a specific cluster to the latest available version of Kubernetes. For more information, see [GetKubernetesVersions](#getkubernetesversions).
 //
 //sdk:group Clusters
 func (c *Client) UpgradeCluster(ctx context.Context, clusterId string, reqEditors ...middleware.MiddlewareChainOption) (*ClusterResponse, error) {
@@ -5224,7 +6390,7 @@ func (c *Client) UpgradeCluster(ctx context.Context, clusterId string, reqEditor
 	return resp, err
 }
 
-// ListProjects Retrieves a list of all projects with optional filters for name, status, CIDR, and deletion status. Returns a list of matching projects based on the specified filters.
+// ListProjects Lists one or more of your projects. The response can be filtered using the parameters.
 //
 //sdk:group Projects
 func (c *Client) ListProjects(ctx context.Context, params *ListProjectsParams, reqEditors ...middleware.MiddlewareChainOption) (*ProjectResponseList, error) {
@@ -5262,7 +6428,7 @@ func (c *Client) CreateProjectWithBody(ctx context.Context, contentType string, 
 	return resp, err
 }
 
-// CreateProject Creates a new project with the provided details. The request must include the project data in the request body. Returns the details of the created project.
+// CreateProject Creates a new project.
 //
 //sdk:group Projects
 func (c *Client) CreateProject(ctx context.Context, body CreateProjectJSONRequestBody, reqEditors ...middleware.MiddlewareChainOption) (*ProjectResponse, error) {
@@ -5284,7 +6450,7 @@ func (c *Client) CreateProject(ctx context.Context, body CreateProjectJSONReques
 	return resp, err
 }
 
-// DeleteProject Deletes a specific project by its ID. Returns a confirmation of the project deletion.
+// DeleteProject Deletes a specific project.
 //
 //sdk:group Projects
 func (c *Client) DeleteProject(ctx context.Context, projectId string, reqEditors ...middleware.MiddlewareChainOption) (*DetailResponse, error) {
@@ -5304,7 +6470,7 @@ func (c *Client) DeleteProject(ctx context.Context, projectId string, reqEditors
 	return resp, err
 }
 
-// GetProject Retrieves detailed information about a specific project by its ID. Returns the details of the project if found.
+// GetProject Gets information about a specific project.
 //
 //sdk:group Projects
 func (c *Client) GetProject(ctx context.Context, projectId string, reqEditors ...middleware.MiddlewareChainOption) (*ProjectResponse, error) {
@@ -5342,7 +6508,7 @@ func (c *Client) UpdateProjectWithBody(ctx context.Context, projectId string, co
 	return resp, err
 }
 
-// UpdateProject Updates the details of an existing project by its ID. The request must include the updated project data in the request body. Returns the updated project information.
+// UpdateProject Updates the details of an existing project.
 //
 //sdk:group Projects
 func (c *Client) UpdateProject(ctx context.Context, projectId string, body UpdateProjectJSONRequestBody, reqEditors ...middleware.MiddlewareChainOption) (*ProjectResponse, error) {
@@ -5364,7 +6530,90 @@ func (c *Client) UpdateProject(ctx context.Context, projectId string, body Updat
 	return resp, err
 }
 
-// GetProjectNets Retrieves the Nets details for a specific project by its ID. Returns the Nets information associated with the specified project.
+// GetEimUsers Gets information about EIM users.
+//
+//sdk:group Projects
+func (c *Client) GetEimUsers(ctx context.Context, projectId string, reqEditors ...middleware.MiddlewareChainOption) (*EimUsersResponse, error) {
+	rsp, err := c.GetEimUsersRaw(ctx, projectId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	obj, err := ParseGetEimUsersResponse(rsp)
+	if err != nil {
+		return nil, err
+	}
+
+	resp, err := obj.Expect()
+	if resp != nil {
+		c.LogResponse(ctx, resp)
+	}
+	return resp, err
+}
+
+// CreateEimUser Creates an EIM user.
+//
+//sdk:group Projects
+func (c *Client) CreateEimUser(ctx context.Context, projectId string, params *CreateEimUserParams, reqEditors ...middleware.MiddlewareChainOption) (*CreateEimUser200JSONResponseBody, error) {
+	rsp, err := c.CreateEimUserRaw(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	obj, err := ParseCreateEimUserResponse(rsp)
+	if err != nil {
+		return nil, err
+	}
+
+	resp, err := obj.Expect()
+	if resp != nil {
+		c.LogResponse(ctx, resp)
+	}
+	return resp, err
+}
+
+// GetEimUserTypes Gets information about EIM user types. <br /><br />
+//
+// **[IMPORTANT]**<br />
+// In the API, the term `user type` corresponds to the `user role` described in the User Guide. For more information, see [Creating an EIM User Using OKS](Managing-EIM-Users-Using-OKS.html).
+//
+//sdk:group Projects
+func (c *Client) GetEimUserTypes(ctx context.Context, projectId string, reqEditors ...middleware.MiddlewareChainOption) (*EimUserTypesResponse, error) {
+	rsp, err := c.GetEimUserTypesRaw(ctx, projectId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	obj, err := ParseGetEimUserTypesResponse(rsp)
+	if err != nil {
+		return nil, err
+	}
+
+	resp, err := obj.Expect()
+	if resp != nil {
+		c.LogResponse(ctx, resp)
+	}
+	return resp, err
+}
+
+// DeleteEimUser Deletes a specific EIM user.
+//
+//sdk:group Projects
+func (c *Client) DeleteEimUser(ctx context.Context, projectId string, user string, reqEditors ...middleware.MiddlewareChainOption) (*DetailsResponse, error) {
+	rsp, err := c.DeleteEimUserRaw(ctx, projectId, user, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	obj, err := ParseDeleteEimUserResponse(rsp)
+	if err != nil {
+		return nil, err
+	}
+
+	resp, err := obj.Expect()
+	if resp != nil {
+		c.LogResponse(ctx, resp)
+	}
+	return resp, err
+}
+
+// GetProjectNets Retrieves the Net details for a specific project by its ID. Returns the Net information associated with the specified project.
 //
 //sdk:group Projects
 func (c *Client) GetProjectNets(ctx context.Context, projectId string, reqEditors ...middleware.MiddlewareChainOption) (*NetsResponse, error) {
@@ -5404,7 +6653,7 @@ func (c *Client) GetProjectPublicIps(ctx context.Context, projectId string, reqE
 	return resp, err
 }
 
-// GetProjectQuotas Retrieves the quota details for a specific project by its ID. Returns the quota information associated with the specified project.
+// GetProjectQuotas Gets the quota details for a specific project.
 //
 //sdk:group Projects
 func (c *Client) GetProjectQuotas(ctx context.Context, projectId string, reqEditors ...middleware.MiddlewareChainOption) (*ProjectsProjectSchemaQuotasResponse, error) {
@@ -5444,7 +6693,7 @@ func (c *Client) GetProjectSnapshots(ctx context.Context, projectId string, reqE
 	return resp, err
 }
 
-// GetQuotas Get OKS Quotas.
+// GetQuotas Gets OKS quotas.
 //
 //sdk:group Quotas
 func (c *Client) GetQuotas(ctx context.Context, reqEditors ...middleware.MiddlewareChainOption) (*QuotasQuotaSchemaQuotasResponse, error) {
@@ -5464,7 +6713,7 @@ func (c *Client) GetQuotas(ctx context.Context, reqEditors ...middleware.Middlew
 	return resp, err
 }
 
-// GetClusterTemplate Retrieves the default cluster template, including predefined control plane configurations, networking settings, and maintenance schedules. Returns a JSON response containing the request context and template details, such as control plane type, CIDR ranges for pods and services, admission flags, multi-AZ support, Kubernetes version, subregions, and scheduled automatic maintenance settings.
+// GetClusterTemplate Gets the default cluster template, including the predefined control plane configurations, networking settings, and maintenance schedules.
 //
 //sdk:group Templates
 func (c *Client) GetClusterTemplate(ctx context.Context, reqEditors ...middleware.MiddlewareChainOption) (*TemplateResponseClusterInputTemplate, error) {
@@ -5484,7 +6733,7 @@ func (c *Client) GetClusterTemplate(ctx context.Context, reqEditors ...middlewar
 	return resp, err
 }
 
-// GetNetPeeringAcceptanceTemplate NetPeering Acceptance manifest
+// GetNetPeeringAcceptanceTemplate Gets the default request template used to accept a Net peering, including the predefined fields and values required to process the acceptance.
 //
 //sdk:group Templates
 func (c *Client) GetNetPeeringAcceptanceTemplate(ctx context.Context, reqEditors ...middleware.MiddlewareChainOption) (*TemplateResponseNetPeeringAcceptance, error) {
@@ -5504,7 +6753,7 @@ func (c *Client) GetNetPeeringAcceptanceTemplate(ctx context.Context, reqEditors
 	return resp, err
 }
 
-// GetNetPeeringRequestTemplate NetPeering Request manifest
+// GetNetPeeringRequestTemplate Gets the default request template used to configure a Net peering, including the predefined fields and values required to create the request.
 //
 //sdk:group Templates
 func (c *Client) GetNetPeeringRequestTemplate(ctx context.Context, reqEditors ...middleware.MiddlewareChainOption) (*TemplateResponseNetPeeringRequest, error) {
@@ -5524,7 +6773,7 @@ func (c *Client) GetNetPeeringRequestTemplate(ctx context.Context, reqEditors ..
 	return resp, err
 }
 
-// GetNodepoolTemplate Retrieves the default node pool template, including predefined configurations for node scaling, storage, and upgrade strategies. Returns a JSON response containing the request context and template details, such as node count, node type, availability zones, volume specifications, upgrade strategy, and auto-healing settings.
+// GetNodepoolTemplate Gets the default node pool template, including the predefined configurations for node scaling, storage, and upgrade strategies.
 //
 //sdk:group Templates
 func (c *Client) GetNodepoolTemplate(ctx context.Context, reqEditors ...middleware.MiddlewareChainOption) (*TemplateResponseNodepool, error) {
@@ -5544,7 +6793,7 @@ func (c *Client) GetNodepoolTemplate(ctx context.Context, reqEditors ...middlewa
 	return resp, err
 }
 
-// GetProjectTemplate Retrieves the default project template, including predefined network configurations, region, and metadata. Returns a JSON response containing the request context and template details, such as CIDR block, project name, region, description, and tags.
+// GetProjectTemplate Gets the default project template, including the predefined network configurations, Region, and metadata.
 //
 //sdk:group Templates
 func (c *Client) GetProjectTemplate(ctx context.Context, reqEditors ...middleware.MiddlewareChainOption) (*TemplateResponseProjectInput, error) {
@@ -5755,6 +7004,39 @@ func ParseListAllClustersResponse(rsp *http.Response) (*ListAllClustersResponse,
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAdmissionPluginsResponse parses an HTTP response from a GetAdmissionPlugins call
+func ParseGetAdmissionPluginsResponse(rsp *http.Response) (*GetAdmissionPluginsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAdmissionPluginsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdmissionPluginsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
 
 	}
 
@@ -6539,6 +7821,292 @@ func ParseUpdateProjectResponse(rsp *http.Response) (*UpdateProjectResponse, err
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 423:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON423 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetEimUsersResponse parses an HTTP response from a GetEimUsers call
+func ParseGetEimUsersResponse(rsp *http.Response) (*GetEimUsersResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetEimUsersResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EimUsersResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateEimUserResponse parses an HTTP response from a CreateEimUser call
+func ParseCreateEimUserResponse(rsp *http.Response) (*CreateEimUserResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateEimUserResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CreateEimUser200JSONResponseBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 423:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON423 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetEimUserTypesResponse parses an HTTP response from a GetEimUserTypes call
+func ParseGetEimUserTypesResponse(rsp *http.Response) (*GetEimUserTypesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetEimUserTypesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EimUserTypesResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteEimUserResponse parses an HTTP response from a DeleteEimUser call
+func ParseDeleteEimUserResponse(rsp *http.Response) (*DeleteEimUserResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteEimUserResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DetailsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 408:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON408 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
 		var dest ErrorResponse
