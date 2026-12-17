@@ -1,3 +1,4 @@
+// Deprecated: use github.com/outscale/osc-sdk-go/services/osc/v3 instead
 module github.com/outscale/osc-sdk-go/v2
 
 go 1.26.0
