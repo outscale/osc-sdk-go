@@ -3,7 +3,7 @@ module github.com/outscale/osc-sdk-go/v3
 go 1.26.0
 
 require (
-	github.com/aws/smithy-go/aws-http-auth v1.2.2
+	github.com/aws/smithy-go/aws-http-auth v1.2.3
 	github.com/hashicorp/go-retryablehttp v0.7.8
 	github.com/stretchr/testify v1.12.1
 	go.uber.org/ratelimit v0.3.1
