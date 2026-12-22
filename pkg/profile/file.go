@@ -241,7 +241,6 @@ func DefaultConfigPath() (string, error) {
 
 func decodeOne(data []byte, dst any) error {
 	d := json.NewDecoder(bytes.NewReader(data))
-	d.DisallowUnknownFields()
 	if err := d.Decode(dst); err != nil {
 		return err
 	}

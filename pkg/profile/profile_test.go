@@ -121,15 +121,6 @@ func TestLoad_FileSelection(t *testing.T) {
 		require.Error(t, err)
 	})
 
-	t.Run("invalid config content is error", func(t *testing.T) {
-		err := loadErr(t, profile.Options{
-			FilePath: new(cfg),
-			ReadFile: func(string) ([]byte, error) {
-				return []byte(`{"default": {"nope": true}}`), nil
-			},
-		})
-		require.Error(t, err)
-	})
 }
 
 func TestLoad_ProfileSelection(t *testing.T) {
