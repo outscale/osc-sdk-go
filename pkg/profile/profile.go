@@ -27,6 +27,7 @@ type Fields struct {
 	Protocol          string                `json:"protocol,omitempty"`
 	Region            string                `json:"region,omitempty"`
 	Endpoints         map[OscService]string `json:"endpoints,omitzero"`
+	Extra             map[string]any        `json:",embed"`
 }
 
 type fieldsGetter struct {
