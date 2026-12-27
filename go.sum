@@ -1,5 +1,7 @@
 github.com/aws/smithy-go/aws-http-auth v1.2.2 h1:dwcXV5HyBxyBHWCwOROEZ2UKZSk+mGdPRE4uQ6mF+Uw=
 github.com/aws/smithy-go/aws-http-auth v1.2.2/go.mod h1:KL46VTjVK9De3jurMqDLBkXCP9vrAvD03zQrmyzyrQ0=
+github.com/aws/smithy-go/aws-http-auth v1.2.3 h1:msv/8dg3i5+cLiidgGK67tsyQ0OQnQ2Rv9BuWSvzshg=
+github.com/aws/smithy-go/aws-http-auth v1.2.3/go.mod h1:DUOaJGayt0npjNzNCXkh3U3HFGb5Wwuy2kDoCSKtNfs=
 github.com/benbjohnson/clock v1.3.0 h1:ip6w0uFQkncKQ979AypyG0ER7mqUSBdKLOgAle/AT8A=
 github.com/benbjohnson/clock v1.3.0/go.mod h1:J11/hYXuz8f4ySSvYwY0FKfm+ezbsZBKZxNJlLklBHA=
 github.com/chzyer/logex v1.1.10/go.mod h1:+Ywpsq7O8HXn0nuIou7OrIPyXbp3wmkHB+jjWRnGsAI=
